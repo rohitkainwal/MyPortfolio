@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="42 42 240 180" role="img" aria-label="AK — Ajay Kumar">
+  <title>AK — Ajay Kumar</title>
+  <!-- The two capitals lifted straight from the wordmark, so the monogram and
+       the full lockup are unmistakably the same hand. -->
+  <g fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <!-- A -->
+    <path d="M 62 202 C 72 152, 96 90, 118 62 C 138 92, 158 154, 168 202"/>
+    <path d="M 84 158 C 108 148, 134 148, 156 158"/>
+    <!-- K, closed up beside it -->
+    <g transform="translate(-288, 0)">
+      <path d="M 478 62 C 474 110, 472 158, 476 202"/>
+      <path d="M 552 66 C 530 92, 506 116, 484 134 C 506 150, 530 174, 548 198"/>
+    </g>
+  </g>
+</svg>

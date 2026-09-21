@@ -1,1 +1,1316 @@
 @import "tailwindcss";
+
+/* Design tokens. Light is the default; [data-theme="dark"] on <html> swaps
+   them, so every component follows along without extra logic. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-btn: var(--btn);
+  --color-btn-ink: var(--btn-ink);
+  --color-tint: var(--tint);
+  --color-tint-ink: var(--tint-ink);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+
+  /* Three roles, one job each.
+     sans    — Geist. Reading copy. Wider and airier than Inter, same family
+               DNA as the mono below.
+     display — Archivo variable. Headlines. Carries both a weight and a WIDTH
+               axis, so display type can be genuinely condensed at hero scale
+               and relax at small sizes instead of staying cramped.
+     mono    — Geist Mono. Labels, counters, metadata. Demoted to a utility
+               role: mono set as body copy flattens hierarchy, because equal
+               advances leave nothing to emphasise with. */
+  --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui,
+    -apple-system, sans-serif;
+  --font-display: "Archivo", "Archivo Fallback", ui-sans-serif, system-ui,
+    sans-serif;
+  --font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace,
+    SFMono-Regular, Menlo, monospace;
+
+  --radius-card: 1.75rem;
+}
+
+/* The neutrals carry a slight cool bias so the teal accent reads as part of the
+   palette rather than a sticker on top of a warm grey. --accent is the one
+   saturated colour on the page, used for the statement band and little else.
+   --glow and --spot are the ambient washes; they're defined per theme because a
+   pale blush that works on light has to become a dim ember on dark. */
+:root {
+  /* The house easing curve. It was already the one used for anything that
+     should feel like it settles rather than stops — it is now the default for
+     every transition on the page, so hovers, reveals and focus states all
+     decelerate the same way instead of mixing this with the browser's `ease`.
+     Deliberate exceptions keep their own curve: the marquee and ring run
+     `linear` because a scroll that eases is a scroll that stutters, the pulses
+     run `ease-in-out` because they breathe, and the .shine sweep keeps `ease`.
+     Not per theme — timing does not change with the palette. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --bg: #f4f5f5;
+  --card: #ffffff;
+  --card-2: #eceff0;
+  --line: rgb(0 0 0 / 0.08);
+  --ink: #0f1212;
+  --ink-2: #616a6a;
+  --ink-3: #97a0a0;
+  --btn: #111514;
+  --btn-ink: #ffffff;
+  --tint: #d8efee;
+  --tint-ink: #0c6b67;
+  --accent: #14807c;
+  --accent-ink: #ffffff;
+  --glow: rgb(214 240 238 / 0.85);
+  --spot: rgb(250 255 255 / 0.55);
+  --sheen: rgb(150 220 215 / 0.16);
+  --vs-blue: rgb(86 156 214 / 0.16);
+  --vs-teal: rgb(78 201 176 / 0.14);
+  --vs-purple: rgb(197 134 192 / 0.12);
+  --map-land: #f0ede6;
+  --map-block: #e3dfd6;
+  --map-park: #c8e6c9;
+  --map-water: #a9d2f5;
+  --map-road: #ffffff;
+  --map-highway: #fbbc04;
+  --map-pin: #ea4335;
+  --wash-1: rgb(46 140 136 / 0.1);
+  --wash-2: rgb(79 165 140 / 0.08);
+  --wash-3: rgb(79 115 146 / 0.09);
+  --wash-4: rgb(91 107 168 / 0.08);
+  --wash-5: rgb(138 124 176 / 0.1);
+  --glass-top: rgb(255 255 255 / 0.75);
+  --glass-edge: rgb(255 255 255 / 0.08);
+  --glass-shadow: rgb(20 16 15 / 0.34);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0b0e0e;
+  --card: #141918;
+  --card-2: #1c2221;
+  --line: rgb(255 255 255 / 0.09);
+  --ink: #f2f5f4;
+  --ink-2: #9aa4a3;
+  --ink-3: #6b7574;
+  --btn: #f2f5f4;
+  --btn-ink: #111514;
+  --tint: #163230;
+  --tint-ink: #7fd8d2;
+  --accent: #17918c;
+  --accent-ink: #ffffff;
+  --glow: rgb(80 200 195 / 0.07);
+  --spot: rgb(230 255 253 / 0.055);
+  --sheen: rgb(120 220 215 / 0.06);
+  --vs-blue: rgb(86 156 214 / 0.2);
+  --vs-teal: rgb(78 201 176 / 0.17);
+  --vs-purple: rgb(197 134 192 / 0.16);
+  --map-land: #242f3e;
+  --map-block: #2c3949;
+  --map-park: #1e3b2c;
+  --map-water: #17263c;
+  --map-road: #3c4757;
+  --map-highway: #8a7333;
+  --map-pin: #ea4335;
+  --wash-1: rgb(46 140 136 / 0.14);
+  --wash-2: rgb(79 165 140 / 0.1);
+  --wash-3: rgb(79 115 146 / 0.12);
+  --wash-4: rgb(91 107 168 / 0.1);
+  --wash-5: rgb(138 124 176 / 0.13);
+  --glass-top: rgb(255 255 255 / 0.16);
+  --glass-edge: rgb(255 255 255 / 0.02);
+  --glass-shadow: rgb(0 0 0 / 0.7);
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 7rem;
+}
+
+body {
+  background-color: var(--bg);
+  background-image: linear-gradient(
+    180deg,
+    var(--wash-1) 0%,
+    var(--wash-2) 24%,
+    var(--wash-3) 48%,
+    var(--wash-4) 72%,
+    var(--wash-5) 100%
+  );
+  background-repeat: no-repeat;
+  /* Keeps the gradient full-height on a short page; without it the stops
+     compress into whatever the content happens to measure. */
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  /* Only the flat colour eases on a theme switch. Transitioning the shorthand
+     would animate the gradient too, which repaints the full document height. */
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+::selection {
+  background: var(--tint-ink);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* Display scale. Archivo set near its natural width and pulled tight with
+   negative tracking — a big, plain grotesk rather than a condensed one. The
+   width axis stays available if a headline ever needs to be squeezed to fit. */
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 100%;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* Hero scale — same face, heavier. Tracking is gentler than it looks like it
+   should be: the headline is set small here, and negative spacing that reads as
+   tight at 5rem reads as collided at half that. */
+.display-hero {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 100%;
+  letter-spacing: -0.032em;
+  line-height: 1;
+}
+
+/* Section scale — sits between the two. */
+.display-section {
+  font-stretch: 100%;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+/* Small uppercase utility face: eyebrows, counters, metadata. */
+.mono {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* Corner bloom in the hue of whichever section the card is sitting in. --sec
+   is set on the section wrapper by .section-glow--*, and custom properties
+   inherit, so a card takes its section's colour with nothing passed in — green
+   under Projects, blue under Skills, indigo under About.
+
+   overflow lives here because the bloom fills the border box and would square
+   off .card's rounded corners without it. See .section-head below for why the
+   layer sits at z-index -1 and why this element is a stacking context. */
+.bloom-corner {
+  /* Not inherited from .surface: this also goes on cards that are a <Reveal>
+     or a bare <form>. .reveal is a containing block only while it still has
+     its entrance transform — .reveal.show drops it to none, at which point an
+     inset-0 child would resolve against some ancestor instead of the card. */
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.bloom-corner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    46% 110% at 100% 0%,
+    rgb(var(--sec, 46 140 136) / 0.16),
+    transparent 68%
+  );
+}
+
+/* --- section heading -----------------------------------------------------
+   The masthead card at the top of a section. It inherits --sec from the
+   section wrapper it sits in (see .section-glow--*), so the bloom in its top
+   corner is that section's own hue with nothing passed in — green under
+   Projects, blue under Skills.
+
+   Both decorative layers sit at z-index -1, which puts them above the card's
+   own background but under the text — at `auto` a positioned pseudo-element
+   paints over non-positioned text rather than behind it. That needs this
+   element to be a stacking context. .card's backdrop-filter already makes it
+   one, but `isolation` states it outright so the decoration does not quietly
+   drop through the card if that ever changes. It costs nothing here: the
+   element is a stacking context either way, and an element's own isolation
+   does not affect what its own backdrop-filter samples. */
+.section-head {
+  overflow: hidden;
+  isolation: isolate;
+}
+/* Fine dot field over the empty right of the card, dissolving well before it
+   reaches the copy so it never competes with the subtitle. */
+.section-head::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: 46%;
+  pointer-events: none;
+  background-image: radial-gradient(var(--ink) 1px, transparent 1px);
+  background-size: 22px 22px;
+  opacity: 0.06;
+  mask-image: linear-gradient(to left, #000 8%, transparent 84%);
+  -webkit-mask-image: linear-gradient(to left, #000 8%, transparent 84%);
+}
+/* A 1px dot of near-white on a dark card reads fainter than the same dot of
+   near-black on a light one, so dark gets a little more. */
+[data-theme="dark"] .section-head::after {
+  opacity: 0.09;
+}
+
+/* --- experience timeline -------------------------------------------------
+   The two roles used to be a pair of stacked boxes with nothing saying they
+   were in sequence. The rail runs the height of the column behind the cards
+   and each card hangs a node on it, so the order reads as chronology.
+
+   One continuous line on the container rather than a segment per card: the
+   grid gap sits between the cards, so per-card segments would break at every
+   gap and need a last-child exception to stop the final one running off. */
+.timeline {
+  position: relative;
+  padding-left: 30px;
+}
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  /* Starts under the first node — its 36px is where that node's ring begins,
+     so the rail has no visible loose end at the top. The bottom is inset by
+     the same amount and the gradient below fades it out, which lets the rail
+     run past the last node and trail off instead of stopping dead. */
+  top: 36px;
+  bottom: 36px;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--line) 10%,
+    var(--line) 90%,
+    transparent
+  );
+}
+.tl-row {
+  position: relative;
+}
+/* Outside the card, not inside it: the cards are overflow-hidden, which would
+   clip a node sitting at a negative offset. */
+.tl-node {
+  position: absolute;
+  left: -30px;
+  top: 32px;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: var(--ink-3);
+  /* Punches the rail out behind the node instead of letting it run through. */
+  border: 3px solid var(--bg);
+  box-sizing: content-box;
+  margin: -3px 0 0 -3px;
+}
+.tl-node--live {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+/* Marks the role with no end date. The pulse is the section's only motion, so
+   it reads as "now" rather than as decoration. */
+.tl-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: var(--tint);
+  color: var(--tint-ink);
+}
+.tl-now::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: currentColor;
+  animation: chip-pulse 2.6s ease-in-out infinite;
+}
+
+/* --- footer --------------------------------------------------------------
+   Nav links grow a rule from the left rather than switching one on, which is
+   the same easing the rest of the page hovers with. */
+.foot-link {
+  position: relative;
+}
+.foot-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 1px;
+  background: currentColor;
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.3s var(--ease);
+}
+.foot-link:hover::after {
+  scale: 1 1;
+}
+
+/* Each button already carries its brand hue as `color`, so the ring and the
+   glow on hover can just borrow currentColor and stay in that brand. */
+.foot-social {
+  transition: scale 0.3s var(--ease), border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.foot-social:hover {
+  scale: 1.1;
+  border-color: color-mix(in srgb, currentColor 45%, var(--line));
+  box-shadow: 0 8px 20px -12px currentColor;
+}
+
+/* The trailing mark on a skill row: a dot that stretches into a dash on hover
+   and takes that tool's own colour. --row is set per row by <Skills />; the
+   fallback covers a skill with no mark in the registry. */
+.skill-dash {
+  flex: none;
+  height: 6px;
+  width: 6px;
+  border-radius: 999px;
+  background: var(--ink-3);
+  transition: width 0.3s var(--ease), background-color 0.3s var(--ease);
+}
+.group:hover .skill-dash {
+  width: 22px;
+  background: var(--row, var(--ink));
+}
+
+.head-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--line), transparent);
+}
+
+/* Live dot in the eyebrow chip. .chip is already inline-flex with a gap, so
+   this needs no layout of its own — it inherits the chip's ink too. */
+.chip-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  animation: chip-pulse 2.6s ease-in-out infinite;
+}
+@keyframes chip-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* Frosted bento card */
+.card {
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+
+/* Heavier frosted treatment for the floating nav: a vertical tint so the top
+   edge catches light, a gradient hairline, and a lifted shadow. */
+.glass {
+  position: relative;
+  border: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--card) 84%, transparent),
+    color-mix(in srgb, var(--card) 62%, transparent)
+  );
+  backdrop-filter: blur(26px) saturate(190%);
+  box-shadow: 0 22px 50px -30px var(--glass-shadow);
+}
+/* A 1px ring masked to the border area only — a border-color can't fade from
+   top to bottom, so the ring is drawn and then hollowed out. */
+.glass::before,
+.glass-editor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--glass-top), var(--glass-edge));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* --- editor glass --------------------------------------------------------
+   The hero panel. Three soft radials in VS Code's Dark+ syntax colours — the
+   #569CD6 blue, the #4EC9B0 type teal and the #C586C0 keyword purple — layered
+   over the same frosted base as .glass. They sit at an alpha where they read
+   as tinted light through the blur rather than as colour in their own right,
+   which is what keeps the headline the loudest thing on the card.
+
+   Must come after .card in the source: both are single-class selectors, so
+   only order decides whose background lands. */
+.glass-editor {
+  border: 0;
+  background: radial-gradient(58% 78% at 10% -5%, var(--vs-blue), transparent 70%),
+    radial-gradient(48% 68% at 95% 12%, var(--vs-teal), transparent 72%),
+    radial-gradient(52% 62% at 72% 105%, var(--vs-purple), transparent 70%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--card) 86%, transparent),
+      color-mix(in srgb, var(--card) 66%, transparent)
+    );
+  backdrop-filter: blur(26px) saturate(190%);
+  box-shadow: 0 26px 60px -34px var(--glass-shadow);
+}
+
+/* --- ambient backdrop ---------------------------------------------------
+   Fine grid that fades out down the page, plus a subtle grain layer.
+   Neutral only — no colour washes. */
+.backdrop-grid {
+  background-image: linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, #000 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, #000 30%, transparent 100%);
+}
+
+/* Soft blush light sitting behind the top of the page — the main place the
+   accent shows up without being asked for. */
+.ambient-wash {
+  background: radial-gradient(
+      ellipse 75% 50% at 50% -8%,
+      var(--glow),
+      transparent 70%
+    ),
+    radial-gradient(ellipse 45% 35% at 88% 20%, var(--glow), transparent 75%);
+}
+
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.035;
+}
+
+/* --- section ambience ----------------------------------------------------
+   The fixed backdrop concentrates its glow at the top of the page, so from
+   Projects down everything sat on flat --bg with cards floating on nothing.
+   Each section now gets its own bloom, anchored to alternating sides so the
+   eye is led left-right-left on the way down.
+
+   The hues are not new: body already drifts through --wash-1..5 top to bottom,
+   teal into purple. These pick up the hue the body gradient is already at for
+   that section and give it somewhere to pool, so it reads as that one drift
+   getting stronger rather than as five colours arriving. Kept at an alpha
+   where it is light temperature, not colour.
+
+   No `isolation` here on purpose. It would make each section a backdrop root,
+   and the frosted cards inside would then sample only this bloom instead of
+   the canvas field behind the page. Plain `position: relative` keeps the
+   pseudo-element in the root stacking context, above the -z-10 backdrop and
+   below the content, which is what lets .card pick the tint up through its
+   blur. */
+.section-glow {
+  position: relative;
+}
+.section-glow::before {
+  content: "";
+  position: absolute;
+  /* Held inside the section box — the radials are sized to fade out before
+     the edges, so nothing hard-cuts at the seam and nothing can add page
+     height the way a negative inset would. */
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+      58% 46% at var(--sec-x) 24%,
+      rgb(var(--sec) / var(--sec-a)),
+      transparent 70%
+    ),
+    radial-gradient(
+      44% 38% at var(--sec-x2) 80%,
+      rgb(var(--sec) / var(--sec-b)),
+      transparent 72%
+    );
+}
+
+.section-glow {
+  --sec-a: 0.1;
+  --sec-b: 0.07;
+}
+[data-theme="dark"] .section-glow {
+  --sec-a: 0.14;
+  --sec-b: 0.1;
+}
+
+/* Same five stops as the body gradient, in the same order down the page. */
+.section-glow--statement {
+  --sec: 46 140 136;
+  --sec-x: 82%;
+  --sec-x2: 14%;
+}
+.section-glow--projects {
+  --sec: 79 165 140;
+  --sec-x: 12%;
+  --sec-x2: 90%;
+}
+.section-glow--skills {
+  --sec: 79 115 146;
+  --sec-x: 88%;
+  --sec-x2: 10%;
+}
+.section-glow--about {
+  --sec: 91 107 168;
+  --sec-x: 15%;
+  --sec-x2: 85%;
+}
+.section-glow--contact {
+  --sec: 138 124 176;
+  --sec-x: 85%;
+  --sec-x2: 12%;
+}
+/* Carries Contact's hue past the fold so the page doesn't end on flat --bg. */
+.section-glow--footer {
+  --sec: 138 124 176;
+  --sec-x: 20%;
+  --sec-x2: 80%;
+  --sec-a: 0.07;
+  --sec-b: 0.05;
+}
+[data-theme="dark"] .section-glow--footer {
+  --sec-a: 0.1;
+  --sec-b: 0.07;
+}
+
+
+/* --- profile photo -------------------------------------------------------
+   Desaturated and faded into the card so it sits in the layout rather than
+   jumping out of it. Comes back to full colour on hover. */
+.photo-frame {
+  position: relative;
+  overflow: hidden;
+}
+/* Slightly overscaled so the slow drift below never uncovers an edge. */
+.photo-frame img {
+  filter: grayscale(0.2) contrast(1.04);
+  transform: scale(1.08);
+  transition: filter 0.7s var(--ease), transform 0.7s var(--ease);
+}
+.photo-frame:hover img {
+  filter: grayscale(0);
+  transform: scale(1.12);
+}
+/* Light scrim at the very bottom edge only, so the photo settles into the
+   card without washing out. */
+.photo-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--card) 55%, transparent) 0%,
+    transparent 22%
+  );
+  pointer-events: none;
+}
+
+/* Fade the decorative map out towards its edges */
+.map-fade {
+  mask-image: radial-gradient(ellipse 85% 85% at 50% 45%, #000 45%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 85% at 50% 45%, #000 45%, transparent 100%);
+}
+
+/* Solid pill button */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.6rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  background: var(--btn);
+  color: var(--btn-ink);
+  transition: transform 0.25s var(--ease), opacity 0.25s var(--ease);
+}
+.btn:hover {
+  transform: translateY(-2px);
+  opacity: 0.9;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+/* A ghost button that belongs to a product. --brand is set per button; the
+   fill and border take that hue on hover so the mark beside the label is not
+   the only thing saying whose link this is.
+
+   opacity is pinned back to 1 because .btn:hover drops it to 0.9, which mutes
+   the brand mark just as the button is meant to be showing it off. */
+.btn-brand {
+  transition: transform 0.25s var(--ease), background-color 0.35s var(--ease),
+    border-color 0.35s var(--ease);
+}
+.btn-brand:hover {
+  opacity: 1;
+  background: color-mix(in srgb, var(--brand, var(--accent)) 12%, transparent);
+  border-color: color-mix(in srgb, var(--brand, var(--accent)) 45%, var(--line));
+}
+
+/* --- form fields ---------------------------------------------------------
+   Focus was a bare border swap to --ink. It now lands on the accent with a
+   soft ring, and the leading icon comes with it, so the active field is
+   obvious without reading the caret. */
+.field {
+  transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.field:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.field-icon {
+  color: var(--ink-3);
+  transition: color 0.25s var(--ease);
+}
+.field-wrap:focus-within .field-icon {
+  color: var(--accent);
+}
+/* Last of the three, so an errored field stays red even while focused — the
+   error is still true until the visitor types, and typing clears it. #ef4444
+   is Tailwind's red-500, matching the message and border already in the JSX. */
+.field-wrap--error .field-icon {
+  color: #ef4444;
+}
+
+.btn-sm {
+  padding: 0.6rem 1.15rem;
+  font-size: 0.875rem;
+}
+
+/* Small uppercase status pill */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: var(--tint);
+  color: var(--tint-ink);
+}
+
+/* Fade the marquee out at all four edges instead of hard-cutting the chips.
+   Two layers intersected: the horizontal one dissolves the chips into the
+   sides, the vertical one softens the tipped deck top and bottom so it reads
+   as a surface receding rather than a band with sawn-off ends. */
+.marquee-mask {
+  --marquee-fade: linear-gradient(
+      to right,
+      transparent,
+      #000 15%,
+      #000 85%,
+      transparent
+    ),
+    linear-gradient(to bottom, transparent, #000 26%, #000 74%, transparent);
+  mask-image: var(--marquee-fade);
+  mask-composite: intersect;
+  -webkit-mask-image: var(--marquee-fade);
+  -webkit-mask-composite: source-in;
+}
+
+.skip-link {
+  position: absolute;
+  left: 50%;
+  top: 0.75rem;
+  translate: -50% -200%;
+  z-index: 100;
+  padding: 0.7rem 1.25rem;
+  border-radius: 999px;
+  background: var(--btn);
+  color: var(--btn-ink);
+  font-weight: 500;
+  transition: translate 0.2s var(--ease);
+}
+.skip-link:focus {
+  translate: -50% 0;
+}
+
+/* Scroll reveal — toggled by <Reveal />. One motion for the whole page: a
+   short fade and rise. Every section entering the same way is what makes it
+   read as considered rather than busy. */
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+  transition-delay: var(--delay, 0ms);
+}
+.reveal.show {
+  opacity: 1;
+  transform: none;
+}
+
+/* --- marquee -------------------------------------------------------------
+   Two rows running opposite ways, tipped back on the X axis so the strip
+   reads as a surface rather than a flat band. */
+.marquee {
+  position: relative;
+}
+.marquee-tilt {
+  perspective: 900px;
+}
+.marquee-deck {
+  transform: rotateX(7deg);
+  transform-style: preserve-3d;
+}
+
+/* The back row is pushed away inside the same preserve-3d deck, so the
+   perspective above — not a hardcoded scale — is what shrinks it. Paired with
+   the drop in opacity, the two rows sit at different depths rather than
+   reading as one band split in half. The translate lives on this wrapper
+   because the scroll animation owns `transform` on the element inside it. */
+.marquee-row {
+  transform-style: preserve-3d;
+}
+.marquee-row--back {
+  transform: translateZ(-60px);
+  opacity: 0.6;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes marquee-reverse {
+  from {
+    transform: translateX(-50%);
+  }
+}
+/* Slow. At the old 32s the strip pulled the eye away from the headline; at
+   this pace it reads as ambient. The two durations stay coprime-ish so the
+   rows don't settle into a visible repeating pattern against each other. */
+.animate-marquee {
+  animation: marquee 46s linear infinite;
+  will-change: transform;
+}
+.animate-marquee-reverse {
+  animation: marquee-reverse 55s linear infinite;
+  will-change: transform;
+}
+.marquee:hover .animate-marquee,
+.marquee:hover .animate-marquee-reverse {
+  animation-play-state: paused;
+}
+
+/* A slow highlight crossing the whole strip every 11s, then waiting off-screen
+   for most of the cycle. Both rest positions are outside the frame, so the
+   loop point is never visible. */
+.marquee-sheen::after {
+  content: "";
+  position: absolute;
+  inset: -30% -15%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    104deg,
+    transparent 40%,
+    var(--sheen) 50%,
+    transparent 60%
+  );
+  animation: marquee-sheen 11s ease-in-out infinite;
+}
+@keyframes marquee-sheen {
+  0% {
+    translate: -75% 0;
+  }
+  55%,
+  100% {
+    translate: 135% 0;
+  }
+}
+
+/* Tech chips. A glass pill rather than a flat swatch: a white wash that only
+   reaches the top half, a hairline ring, and an inset highlight on the top
+   edge. The wash is white in both themes on purpose — it is standing in for
+   light falling on the pill, which does not invert with the palette. */
+.chip-tech {
+  position: relative;
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 0.6rem 1.1rem;
+  font-size: 11px;
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+  background: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.1),
+      rgb(255 255 255 / 0) 55%
+    ),
+    color-mix(in srgb, var(--card-2) 88%, transparent);
+  box-shadow: inset 0 1px 0 var(--glass-top),
+    0 8px 18px -14px var(--glass-shadow);
+  transition: color 0.3s var(--ease), border-color 0.3s var(--ease), box-shadow 0.3s var(--ease),
+    translate 0.3s var(--ease);
+}
+/* Hovering the strip pauses it, so the chip under the pointer is holding
+   still and worth making responsive. */
+.chip-tech:hover {
+  translate: 0 -2px;
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  box-shadow: inset 0 1px 0 var(--glass-top),
+    0 12px 24px -14px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* --- 3D tilt -------------------------------------------------------------
+   Cards lift a little towards you on hover and nothing else moves — the tilt
+   and parallax this used to drive read as busy at page scale. */
+.surface {
+  position: relative;
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease),
+    border-color 0.35s var(--ease);
+}
+.surface:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px -28px rgb(0 0 0 / 0.3);
+}
+
+/* --- magnetic buttons ----------------------------------------------------
+   Driven with `translate` so it composes with the `transform` already on
+   .btn:hover instead of overwriting it. */
+.magnetic {
+  translate: var(--pull-x, 0) var(--pull-y, 0);
+  transition: translate 0.45s var(--ease);
+}
+
+/* --- headline character reveal ------------------------------------------ */
+.split {
+  display: inline-block;
+}
+.split-word {
+  display: inline-block;
+  white-space: nowrap;
+  perspective: 600px;
+}
+.split-char {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  animation: char-in 0.5s var(--ease) backwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes char-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.18em) rotateX(-35deg);
+  }
+}
+
+/* --- 3D tech ring -------------------------------------------------------- */
+/* --- ring wash -----------------------------------------------------------
+   <TechRing /> writes --ring-tint here every frame: the brand hues of the
+   front-facing logos, blended by how square-on each one is. So the panel goes
+   yellow under JavaScript, cyan under React, purple under Figma.
+
+   No transition on this. The value already arrives pre-eased — it is a
+   weighted blend that moves a little each frame — so a transition would only
+   add lag between the chip reaching the front and its colour getting there. */
+.ring-stage {
+  position: relative;
+  --ring-tint: 46 140 136;
+}
+.ring-glow {
+  position: absolute;
+  /* Reaches up behind the heading and out past both sides. Nothing here can
+     grow the page: the card in <Skills /> is overflow-hidden and clips it. */
+  inset: -150px -12% -48px;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+      48% 44% at 50% 64%,
+      rgb(var(--ring-tint) / var(--ring-a)),
+      transparent 70%
+    ),
+    radial-gradient(
+      76% 58% at 50% 104%,
+      rgb(var(--ring-tint) / var(--ring-b)),
+      transparent 74%
+    );
+}
+.ring-stage {
+  --ring-a: 0.2;
+  --ring-b: 0.11;
+}
+/* Brand hues are picked for white backgrounds and go muddy on a dark card, so
+   dark leans on more of the hue to land in the same place. */
+[data-theme="dark"] .ring-stage {
+  --ring-a: 0.26;
+  --ring-b: 0.15;
+}
+/* The chips have to stay in front of their own wash. */
+.ring-mask {
+  position: relative;
+  z-index: 1;
+}
+.ring-mask {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 15%,
+    #000 85%,
+    transparent
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 15%,
+    #000 85%,
+    transparent
+  );
+}
+/* Transform, opacity and z-index are all written per frame by <TechRing />. */
+.ring-viewport {
+  position: relative;
+  height: 190px;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.ring-viewport:active {
+  cursor: grabbing;
+}
+.ring-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  /* Tighter on the logo side than the label side, so the mark doesn't look
+     stranded against the pill's curve. */
+  gap: 9px;
+  padding: 0 16px 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  color: var(--ink-2);
+  font-size: 13px;
+  white-space: nowrap;
+  user-select: none;
+  will-change: transform, opacity;
+}
+/* Logos carry their own brand colour, so they are the one thing on the ring
+   that must not dim with the chip text. */
+.tech-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+/* --- project card chips --------------------------------------------------
+   The small tech pills on a project card. --brand is the product's own
+   mid-tone, set on the card by <ProjectCard />; the fallback keeps a card with
+   no palette on the page accent rather than leaving the colour unresolved.
+
+   Hovering the card used to send every chip to the same --tint. Now that each
+   one carries a coloured logo, a single shared highlight fought them — so the
+   hover leans on the project's own hue instead, which the logos sit inside
+   rather than against. */
+.chip-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  padding: 4px 10px 4px 8px;
+  font-size: 11px;
+  color: var(--ink-2);
+  transition: background 0.4s var(--ease), border-color 0.4s var(--ease), color 0.4s var(--ease);
+}
+.group:hover .chip-mini {
+  background: color-mix(in srgb, var(--brand, var(--accent)) 14%, var(--card-2));
+  border-color: color-mix(
+    in srgb,
+    var(--brand, var(--accent)) 38%,
+    var(--line)
+  );
+  color: var(--ink);
+}
+
+/* The frame holds the border, the radius and the clipping, and stays put. It
+   warms to the product's colour on hover so the image and the chips under it
+   move together instead of one at a time. */
+.shot-frame {
+  border-color: var(--line);
+  transition: border-color 0.5s var(--ease), box-shadow 0.5s var(--ease);
+}
+.group:hover .shot-frame {
+  border-color: color-mix(
+    in srgb,
+    var(--brand, var(--accent)) 45%,
+    var(--line)
+  );
+  box-shadow: 0 22px 44px -30px
+    color-mix(in srgb, var(--brand, var(--accent)) 70%, transparent);
+}
+/* Only the picture moves, and it is clipped by the frame above. Slower than
+   the frame's colour on purpose: a screenshot drifting closer reads as depth,
+   the same push at hover speed reads as a twitch. The scale lives here rather
+   than in a group-hover utility so one declaration owns both the amount and
+   the timing. */
+.shot-img {
+  transition: transform 0.9s var(--ease);
+}
+.group:hover .shot-img {
+  transform: scale(1.045);
+}
+
+/* --- reading progress ---------------------------------------------------- */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  height: 2px;
+  pointer-events: none;
+}
+.scroll-progress > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--tint-ink), var(--ink));
+  opacity: 0.75;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* --- nav active pill ----------------------------------------------------- */
+.nav-indicator {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--card-2);
+  transform: translateX(var(--nav-x, 0px));
+  width: var(--nav-w, 0px);
+  opacity: var(--nav-o, 0);
+  transition: transform 0.45s var(--ease),
+    width 0.45s var(--ease), opacity 0.3s var(--ease);
+}
+
+/* --- pointer spotlight --------------------------------------------------- */
+.spotlight {
+  background: radial-gradient(
+    170px circle at var(--px, 50%) var(--py, 0%),
+    var(--spot),
+    transparent 68%
+  );
+}
+@media (pointer: coarse) {
+  .spotlight {
+    display: none;
+  }
+}
+
+/* --- small motion touches ------------------------------------------------ */
+/* Light sweeps across the surface once on hover. */
+.shine::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 45%;
+  transform: skewX(-18deg);
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    color-mix(in srgb, var(--ink) 8%, transparent),
+    transparent
+  );
+}
+.shine:hover::after {
+  animation: shine 0.95s ease;
+}
+@keyframes shine {
+  from {
+    left: -60%;
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    left: 120%;
+    opacity: 0;
+  }
+}
+
+/* Cards arriving on first paint. Note this sets `animation`, so it can't share
+   an element with .float-soft — the shorthand would clobber one of them. */
+.rise {
+  animation: rise-in 0.55s var(--ease) backwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* `translate` rather than `transform`, so it stacks with the photo's scale. */
+@keyframes float-soft {
+  50% {
+    translate: 0 -5px;
+  }
+}
+.float-soft {
+  animation: float-soft 8s ease-in-out infinite;
+}
+
+/* Mobile menu: the panel drops in, then the links follow one by one. */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+.menu-in {
+  animation: menu-in 0.3s var(--ease);
+}
+.menu-item {
+  animation: menu-in 0.4s var(--ease) backwards;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes pulse-dot {
+  50% {
+    opacity: 0.4;
+    transform: scale(0.7);
+  }
+}
+.pulse-dot {
+  animation: pulse-dot 2.4s ease-in-out infinite;
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--ink-3);
+  border-radius: 999px;
+  border: 3px solid var(--bg);
+}
+
+/* Hero stat cards. Each one carries its own hue as `--stat` (an unwrapped
+   "R G B" triple so the alphas below can be varied per layer). The hues are the
+   same three the ambient washes use, so the row reads as part of the palette
+   rather than three stickers. The tint sits in background-image, which layers
+   over the frosted background-color .card already set. */
+.stat-card {
+  --stat-fill: 0.14;
+  --stat-pool: 0.1;
+  --stat-edge: 0.24;
+  /* How far the numeral is pulled toward the page ink: a little in light, a
+     lot in dark, where the raw hue would otherwise sit too close to the card. */
+  --stat-mix: 86%;
+  background-image: linear-gradient(
+      148deg,
+      rgb(var(--stat) / var(--stat-fill)) 0%,
+      rgb(var(--stat) / 0) 58%
+    ),
+    radial-gradient(
+      118% 88% at 100% 108%,
+      rgb(var(--stat) / var(--stat-pool)) 0%,
+      rgb(var(--stat) / 0) 72%
+    );
+  border-color: rgb(var(--stat) / var(--stat-edge));
+}
+
+[data-theme="dark"] .stat-card {
+  --stat-fill: 0.18;
+  --stat-pool: 0.13;
+  --stat-edge: 0.26;
+  --stat-mix: 62%;
+}
+
+.stat-card .stat-value {
+  color: color-mix(in srgb, rgb(var(--stat)) var(--stat-mix), var(--ink));
+}
+
+.stat-card--1 {
+  --stat: 46 140 136;
+}
+.stat-card--2 {
+  --stat: 79 165 140;
+}
+.stat-card--3 {
+  --stat: 79 115 146;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .surface:hover,
+  .marquee-deck,
+  .marquee-row--back,
+  .group:hover .shot-img {
+    transform: none;
+  }
+  .marquee-sheen::after {
+    display: none;
+  }
+  .magnetic {
+    translate: none;
+  }
+  .spotlight {
+    display: none;
+  }
+}

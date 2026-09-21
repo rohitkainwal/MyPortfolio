@@ -1,7 +1,7 @@
 {
-  "name": "package.json",
+  "name": "ajay-portfolio",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "nodemon --watch vite.config.js --exec vite",

@@ -1,18 +1,46 @@
+// Add a project by pushing another object here.
+// Leave `live`, `figma` or `image` as "" (or drop the key) and that bit just
+// won't render.
+// `brand` is optional: name a palette in data/brands.js and the card picks up
+// that product's own colours behind its content.
+
 export const projects = [
   {
-    title: "Blog App",
+    title: "NomadGo",
+    year: "2026",
+    tagline: "India's travel booking platform",
     description:
-      "Full-stack blog application with CRUD functionality and authentication.",
-    tech: ["React", "Node.js", "Express", "MongoDB"],
-    github: "https://github.com/rohitkainwal/Blog-app",
-    live: "#",
+      "A full travel marketplace — cab booking, hotels and holiday packages in one place, with an AI assistant (Elio) that plans trips and answers questions, plus partner onboarding and user accounts.",
+    tech: ["React", "Node.js", "Express", "MongoDB", "Tailwind"],
+    github: "https://github.com/rohitkainwal/nomadgo",
+    live: "https://nomadgo.in",
+    image: "/nomadgo.webp",
+    brand: "nomadgo",
+    featured: true,
   },
   {
-    title: "E-Commerce",
+    title: "WriteHub",
+    year: "2026",
+    tagline: "Full-stack MERN blog",
     description:
-      "E-commerce web app with product listing, cart UI and responsive layout.",
+      "Blogging platform where users write, save and publish posts — with drafts, a trending feed, search, and a theming system with dark mode and accent colours.",
+    tech: ["React", "Node.js", "Express", "MongoDB"],
+    github: "https://github.com/rohitkainwal/Blog-app",
+    live: "https://www.rorprojects.site/",
+    image: "/writehub.webp",
+    brand: "writehub",
+  },
+  {
+    title: "Nature's Cart",
+    year: "2024",
+    tagline: "Grocery delivery storefront",
+    description:
+      "Product listing with filtering, a persistent cart and a fully responsive checkout layout.",
     tech: ["React", "JavaScript", "CSS"],
     github: "https://github.com/rohitkainwal/e-commerce",
-    live: "#",
+    live: "",
+    figma: "https://www.figma.com/proto/0RGpD7q0CSo2jmFTjNaGix/E-commerce?page-id=0%3A1&node-id=33-2183&viewport=-41020%2C-2200%2C0.5&t=j9oAgEE8DUINpKYh-1&scaling=min-zoom&content-scaling=fixed",
+    image: "/naturescart.png",
+    brand: "naturescart",
   },
 ];

@@ -1,167 +1,337 @@
-import React, { useState } from 'react';
-import { Mail, Github, Linkedin, Send, MapPin } from 'lucide-react';
+import { useState } from "react";
+import toast from "react-hot-toast";
+import {
+  Copy,
+  Check,
+  Loader2,
+  ArrowUpRight,
+  Mail,
+  User,
+  MessageSquare,
+  Send,
+  AlertCircle,
+  Linkedin,
+  Dribbble,
+} from "lucide-react";
+import Reveal from "./Reveal";
+import Surface from "./Surface";
+import Magnetic from "./Magnetic";
+import FigmaLogo from "./FigmaLogo";
+import { site } from "../data/site";
+
+// The profile links under the address. Each carries its own mark and hue —
+// Figma gets the real five-colour logo, the other two are lucide glyphs tinted
+// to the brand. Figma's --brand is the #A259FF purple for the same reason
+// data/tech.js gives it that one: a wash needs a single hue, and its orange
+// would sit too close to nothing else here to read as Figma.
+const CHANNELS = [
+  { key: "linkedin", label: "LinkedIn", color: "#0A66C2" },
+  { key: "figma", label: "Figma", color: "#A259FF" },
+  { key: "dribbble", label: "Dribbble", color: "#EA4C89" },
+];
+
+const EMPTY = { name: "", email: "", message: "" };
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Named so the counter under the message field and the rule that rejects it
+// can never disagree about what "long enough" means.
+const MIN_MESSAGE = 10;
+
+function validate({ name, email, message }) {
+  const errors = {};
+  if (name.trim().length < 2) errors.name = "Please enter your name.";
+  if (!EMAIL_RE.test(email.trim())) errors.email = "Enter a valid email.";
+  if (message.trim().length < MIN_MESSAGE) errors.message = "Tell me a bit more.";
+  return errors;
+}
 
 export default function Contact() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: ''
-  });
-
-  const handleSubmit = () => {
-    console.log('Form submitted:', formData);
-    alert('Message sent successfully!');
-    setFormData({ name: '', email: '', message: '' });
-  };
+  const [form, setForm] = useState(EMPTY);
+  const [errors, setErrors] = useState({});
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+    const { name, value } = e.target;
+    setForm({ ...form, [name]: value });
+    if (errors[name]) setErrors({ ...errors, [name]: "" });
   };
 
-  const contactMethods = [
-    {
-      icon: <Mail size={24} />,
-      title: "Email",
-      value: "Rohitkainwal@gmail.com",
-      href: "mailto:Rohitkainwal@gmail.com",
-      gradient: "from-purple-500 to-pink-500"
-    },
-    {
-      icon: <Github size={24} />,
-      title: "GitHub",
-      value: "@rohitkainwal",
-      href: "https://github.com/rohitkainwal",
-      gradient: "from-pink-500 to-blue-500"
-    },
-    {
-      icon: <Linkedin size={24} />,
-      title: "LinkedIn",
-      value: "Ajay Kumar",
-      href: "https://www.linkedin.com/in/ajay-kumar-9844ba383/",
-      gradient: "from-blue-500 to-purple-500"
+  // Check a field when it is left, rather than saving every complaint for the
+  // submit. Runs the same validate() over the whole form but only surfaces the
+  // field being left, so the other two stay quiet until they are filled in.
+  const handleBlur = (e) => {
+    const { name } = e.target;
+    const found = validate(form);
+    setErrors((prev) => ({ ...prev, [name]: found[name] || "" }));
+  };
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(site.email);
+      setCopied(true);
+      toast.success("Email copied");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Couldn't copy — select it manually.");
     }
-  ];
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const found = validate(form);
+    if (Object.keys(found).length) {
+      setErrors(found);
+      return;
+    }
+
+    // Without an endpoint configured, hand off to the visitor's mail app so
+    // the form still does something.
+    if (!site.contactEndpoint) {
+      const subject = encodeURIComponent(`Portfolio enquiry from ${form.name}`);
+      const body = encodeURIComponent(
+        `${form.message}\n\n— ${form.name} (${form.email})`
+      );
+      window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
+      toast.success("Opening your mail app…");
+      return;
+    }
+
+    setSending(true);
+    try {
+      const res = await fetch(site.contactEndpoint, {
+        method: "POST",
+        headers: {"Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      if (!res.ok) throw new Error("Request failed");
+
+      toast.success("Message sent — I'll reply soon!");
+      setForm(EMPTY);
+      setErrors({});
+      // Confirms in place as well as in the toast, which is gone in seconds
+      // and easy to miss if the pointer is still on the button.
+      setSent(true);
+      setTimeout(() => setSent(false), 2600);
+    } catch {
+      toast.error("Something went wrong. Email me directly instead.");
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
-    <section id="contact" className="py-20 px-6 bg-black">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold mb-6">
-            <span className="bg-gradient-to-r from-purple-400 via-pink-500 to-blue-500 bg-clip-text text-transparent">
-              Get In Touch
-            </span>
-          </h2>
-          <p className="text-gray-400 max-w-2xl mx-auto text-lg">
-            Have a project in mind or want to collaborate? I'd love to hear from you!
-          </p>
-        </div>
+    <section
+      id="contact"
+      className="section-glow section-glow--contact px-4 pt-24"
+    >
+      <div className="mx-auto max-w-6xl">
+        <div className="grid gap-4 md:grid-cols-2">
+          {/* Left */}
+          <Reveal>
+            <Surface className="bloom-corner card flex h-full flex-col justify-between gap-10 p-8 md:p-11">
+              <div>
+                <span className="chip">Contact</span>
+                <h2 className="display mt-5 text-2xl sm:text-3xl">
+                  Let&apos;s connect
+                  <br />
+                  and create
+                </h2>
+                <p className="mt-6 max-w-md text-[13px] leading-relaxed text-ink-2">
+                  Got a project, a role, or just want to say hi? Drop me a
+                  message and I&apos;ll get back to you.
+                </p>
+              </div>
 
-        <div className="grid md:grid-cols-2 gap-12">
-          <div className="space-y-6">
-            <h3 className="text-2xl font-bold text-white mb-8">Contact Information</h3>
-            
-            {contactMethods.map((method, index) => (
-              <a
-                key={index}
-                href={method.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative bg-gray-800/50 border border-gray-700 p-6 rounded-2xl hover:border-purple-500/50 transition-all duration-500 hover:scale-105 hover:shadow-xl hover:shadow-purple-500/20 flex items-center gap-4 block"
-              >
-                <div className={`absolute inset-0 bg-gradient-to-br ${method.gradient} opacity-0 group-hover:opacity-5 rounded-2xl transition-opacity duration-500`}></div>
-                
-                <div className="relative z-10 flex items-center gap-4 w-full">
-                  <div className={`flex-shrink-0 w-14 h-14 bg-gradient-to-br ${method.gradient} rounded-xl flex items-center justify-center transform group-hover:scale-110 group-hover:rotate-6 transition-all duration-300`}>
-                    <div className="text-white">{method.icon}</div>
-                  </div>
-                  
-                  <div className="flex-grow text-left">
-                    <p className="text-sm text-gray-500 mb-1">{method.title}</p>
-                    <p className="text-white font-medium group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:bg-clip-text group-hover:from-purple-400 group-hover:to-pink-500 transition-all duration-300">
-                      {method.value}
-                    </p>
-                  </div>
+              <div className="space-y-3">
+                {/* Inter, not .display — a condensed face mangles an address. */}
+                <p className="flex items-center gap-2.5 text-base font-semibold tracking-tight break-all sm:text-lg">
+                  <Mail size={17} className="shrink-0 text-accent" />
+                  {site.email}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Magnetic strength={0.35}>
+                    <button
+                      type="button"
+                      onClick={copyEmail}
+                      className="btn btn-ghost btn-brand btn-sm"
+                    >
+                      {copied ? (
+                        <Check size={15} className="text-accent" />
+                      ) : (
+                        <Copy size={15} />
+                      )}
+                      {copied ? "Copied" : "Copy email"}
+                    </button>
+                  </Magnetic>
 
-                  <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transform translate-x-0 group-hover:translate-x-2 transition-all duration-300">
-                    <Send size={20} className="text-purple-400" />
-                  </div>
+                  {CHANNELS.map(({ key, label, color }) => (
+                    <Magnetic key={key} strength={0.35}>
+                      <a
+                        href={site[key]}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ "--brand": color }}
+                        className="btn btn-ghost btn-brand btn-sm"
+                      >
+                        {key === "figma" ? (
+                          <FigmaLogo size={15} />
+                        ) : key === "linkedin" ? (
+                          <Linkedin size={15} style={{ color }} />
+                        ) : (
+                          <Dribbble size={15} style={{ color }} />
+                        )}
+                        {label}
+                        <ArrowUpRight size={14} className="text-ink-3" />
+                      </a>
+                    </Magnetic>
+                  ))}
                 </div>
-              </a>
-            ))}
+              </div>
+            </Surface>
+          </Reveal>
 
-            <div className="mt-8 p-6 bg-gray-800/30 border border-gray-700 rounded-2xl">
-              <h4 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                <MapPin size={20} className="text-purple-400" />
-                Location
-              </h4>
-              <p className="text-gray-400">Charkhi Dadri, Haryana, India</p>
-              <p className="text-gray-500 text-sm mt-2">Available for remote opportunities worldwide</p>
-            </div>
-          </div>
+          {/* Form */}
+          <Reveal delay={100}>
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="bloom-corner card h-full p-8"
+            >
+              <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
+                <h3 className="text-[15px] font-semibold">Send a message</h3>
+                {/* Accurate, not filler: validate() rejects all three empty. */}
+                <span className="mono text-[11px] text-ink-3">
+                  All fields required
+                </span>
+              </div>
 
-          <div className="relative bg-gray-800/50 border border-gray-700 p-8 rounded-2xl">
-            <h3 className="text-2xl font-bold text-white mb-6">Send Message</h3>
-            
-            <div className="space-y-6">
-              <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-2">
-                  Your Name
-                </label>
-                <input
-                  type="text"
-                  id="name"
+              <div className="space-y-5">
+                <Field
+                  label="Your name"
                   name="name"
-                  value={formData.name}
+                  icon={<User size={15} />}
+                  value={form.name}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 bg-gray-900/50 border border-gray-600 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-300"
-                  placeholder="John Doe"
+                  onBlur={handleBlur}
+                  error={errors.name}
+                  placeholder="Jane Doe"
                 />
-              </div>
-
-              <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-2">
-                  Your Email
-                </label>
-                <input
-                  type="email"
-                  id="email"
+                <Field
+                  label="Your email"
                   name="email"
-                  value={formData.email}
+                  icon={<Mail size={15} />}
+                  type="email"
+                  value={form.email}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 bg-gray-900/50 border border-gray-600 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-300"
-                  placeholder="john@example.com"
+                  onBlur={handleBlur}
+                  error={errors.email}
+                  placeholder="jane@example.com"
                 />
-              </div>
-
-              <div>
-                <label htmlFor="message" className="block text-sm font-medium text-gray-300 mb-2">
-                  Your Message
-                </label>
-                <textarea
-                  id="message"
+                <Field
+                  label="Work description"
                   name="message"
-                  value={formData.message}
-                  onChange={handleChange}
+                  icon={<MessageSquare size={15} />}
+                  textarea
                   rows={5}
-                  className="w-full px-4 py-3 bg-gray-900/50 border border-gray-600 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-300 resize-none"
-                  placeholder="Tell me about your project..."
+                  value={form.message}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  error={errors.message}
+                  placeholder="Tell me about your project…"
+                  hint={`${form.message.trim().length}/${MIN_MESSAGE}`}
+                  hintDone={form.message.trim().length >= MIN_MESSAGE}
                 />
               </div>
 
               <button
-                onClick={handleSubmit}
-                className="w-full group px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg font-semibold text-white hover:shadow-lg hover:shadow-purple-500/50 transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2"
+                type="submit"
+                disabled={sending}
+                className="btn mt-7 w-full disabled:opacity-60"
               >
-                Send Message
-                <Send size={20} className="group-hover:translate-x-1 transition-transform" />
+                {sending ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    Sending…
+                  </>
+                ) : sent ? (
+                  <>
+                    <Check size={16} />
+                    Sent
+                  </>
+                ) : (
+                  <>
+                    <Send size={16} />
+                    Send message
+                  </>
+                )}
               </button>
-            </div>
-          </div>
+            </form>
+          </Reveal>
         </div>
       </div>
     </section>
+  );
+}
+
+function Field({ label, name, textarea, error, icon, hint, hintDone, ...props }) {
+  const Tag = textarea ? "textarea" : "input";
+
+  return (
+    <div>
+      <label htmlFor={name} className="mb-2 block text-[12px] text-ink-2">
+        {label}
+      </label>
+      {/* focus-within on the wrapper is what lets the icon light up with the
+          border — it cannot watch a sibling's :focus on its own. */}
+      <div className={`field-wrap relative ${error ? "field-wrap--error" : ""}`}>
+        <span
+          aria-hidden="true"
+          className={`field-icon pointer-events-none absolute left-4 ${
+            textarea ? "top-3.5" : "top-1/2 -translate-y-1/2"
+          }`}
+        >
+          {icon}
+        </span>
+        <Tag
+          id={name}
+          name={name}
+          aria-invalid={error ? "true" : undefined}
+          aria-describedby={error ? `${name}-error` : undefined}
+          className={`field w-full rounded-2xl border bg-card-2 py-3 pl-11 pr-4 text-[13px] text-ink outline-none placeholder:text-ink-3 ${
+            error ? "border-red-400" : "border-line"
+          } ${textarea ? "resize-none" : ""}`}
+          {...props}
+        />
+      </div>
+      {/* One row so the counter and the error share a line instead of the
+          message jumping down when one appears. */}
+      {(error || hint) && (
+        <div className="mt-1.5 flex items-start justify-between gap-3">
+          {error ? (
+            <p
+              id={`${name}-error`}
+              role="alert"
+              className="flex items-center gap-1.5 text-[12px] text-red-500"
+            >
+              <AlertCircle size={13} className="shrink-0" />
+              {error}
+            </p>
+          ) : (
+            <span />
+          )}
+          {hint && (
+            <span
+              className={`mono shrink-0 text-[11px] ${
+                hintDone ? "text-accent" : "text-ink-3"
+              }`}
+            >
+              {hint}
+            </span>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

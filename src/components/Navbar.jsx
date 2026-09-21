@@ -1,78 +1,196 @@
-import React, { useState, useEffect } from 'react';
-import { Menu, X } from 'lucide-react';
+import { useEffect, useRef, useState } from "react";
+import { Menu, X, Sun, Moon, ArrowUpRight } from "lucide-react";
+import ScrollProgress from "./ScrollProgress";
+import Magnetic from "./Magnetic";
+import FigmaLogo from "./FigmaLogo";
+import useDarkMode from "../hooks/useDarkMode";
+import { site } from "../data/site";
+
+const links = [
+  { label: "Work", id: "projects" },
+  { label: "Skills", id: "skills" },
+  { label: "About", id: "about" },
+  { label: "Contact", id: "contact" },
+];
 
 export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
+  const { isDark, toggle } = useDarkMode();
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("home");
   const [scrolled, setScrolled] = useState(false);
+  const listRef = useRef(null);
+  const indicatorRef = useRef(null);
 
+  // Highlight the section currently in the middle of the screen.
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const ids = ["home", ...links.map((l) => l.id)];
+    const sections = ids.map((id) => document.getElementById(id)).filter(Boolean);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setActive(visible.target.id);
+      },
+      { rootMargin: "-45% 0px -50% 0px", threshold: [0, 0.3, 0.6, 1] }
+    );
+
+    sections.forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
   }, []);
 
+  // Slide the pill behind whichever link is active. Measuring beats animating
+  // per-link backgrounds — one element moves, so it can glide between them.
+  useEffect(() => {
+    const place = () => {
+      const indicator = indicatorRef.current;
+      const el = listRef.current?.querySelector(`[data-id="${active}"]`);
+      if (!indicator) return;
+
+      if (!el) {
+        indicator.style.setProperty("--nav-o", "0");
+        return;
+      }
+      indicator.style.setProperty("--nav-x", `${el.offsetLeft}px`);
+      indicator.style.setProperty("--nav-w", `${el.offsetWidth}px`);
+      indicator.style.setProperty("--nav-o", "1");
+    };
+
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [active]);
+
+  // Lift the bar off the page once you've scrolled past the hero's top edge.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Close the mobile menu on Escape.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => e.key ==="Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
-    <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${
-      scrolled 
-        ? 'bg-gray-900/95 backdrop-blur-md shadow-lg shadow-purple-500/10' 
-        : 'bg-gray-900/80 backdrop-blur-sm'
-    }`}>
-      <div className="max-w-7xl mx-auto px-6 py-4">
-        <div className="flex justify-between items-center">
-          {/* Logo */}
-          <a href="#home" className="group">
-            <h1 className="font-bold text-2xl bg-gradient-to-r from-purple-400 via-pink-500 to-blue-500 bg-clip-text text-transparent hover:scale-105 transition-transform duration-200">
-              Ajay.dev
-            </h1>
-          </a>
+    <>
+      <ScrollProgress />
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex space-x-8 items-center">
-            {['Projects', 'Skills', 'About', 'Contact'].map((item) => (
-              <a
-                key={item}
-                href={`#${item.toLowerCase()}`}
-                className="relative text-gray-300 hover:text-white transition-colors duration-200 group"
+      <header className="fixed top-4 inset-x-0 z-50 px-4">
+        <nav
+          className={`card glass mx-auto max-w-5xl px-3 py-2.5 transition-all duration-500 ${
+            scrolled ? "max-w-4xl" : ""
+          }`}
+        >
+          <div className="flex items-center justify-between gap-4">
+            <a href="#home" className="group flex items-center gap-2.5 pl-2">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-btn text-[11px] font-semibold text-btn-ink transition-transform duration-500 group-hover:rotate-360">
+                {site.initials}
+              </span>
+              <span className="text-[12px] font-semibold tracking-[0.04em]">
+                {site.brand}
+              </span>
+            </a>
+
+            <div ref={listRef} className="relative hidden items-center gap-1 md:flex">
+              <span ref={indicatorRef} aria-hidden="true" className="nav-indicator" />
+              {links.map((link) => (
+                <a
+                  key={link.id}
+                  data-id={link.id}
+                  href={`#${link.id}`}
+                  className={`rounded-full px-4 py-2 text-[13px] transition-colors ${
+                    active === link.id ? "text-ink" : "text-ink-2 hover:text-ink"
+                  }`}
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              {/* Design work is one click away from every scroll position. */}
+              <Magnetic strength={0.35}>
+                <a
+                  href={site.figma}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Figma profile"
+                  title="Figma profile"
+                  className="grid h-9 w-9 place-items-center rounded-full transition-[background-color,scale] duration-300 hover:scale-110 hover:bg-card-2"
+                >
+                  <FigmaLogo size={16} />
+                </a>
+              </Magnetic>
+
+              <button
+                onClick={toggle}
+                aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+                className="rounded-full p-2.5 text-ink-2 transition-all duration-500 hover:rotate-45 hover:bg-card-2 hover:text-ink"
               >
-                {item}
-                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-400 to-pink-500 group-hover:w-full transition-all duration-300"></span>
-              </a>
-            ))}
-            <button className="px-6 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full font-medium hover:shadow-lg hover:shadow-purple-500/50 transition-all duration-300 hover:scale-105">
-              Hire Me
-            </button>
+                {isDark ? <Sun size={17} /> : <Moon size={17} />}
+              </button>
+
+              {/* The hidden/visible switch sits on its own wrapper: putting it
+                  on <Magnetic> would collide with the wrapper's inline-flex. */}
+              <div className="hidden sm:block">
+                <Magnetic strength={0.35}>
+                  <a href="#contact" className="btn btn-sm">
+                    Book a call
+                  </a>
+                </Magnetic>
+              </div>
+
+              <button
+                onClick={() => setOpen(!open)}
+                aria-label={open ? "Close menu" : "Open menu"}
+                aria-expanded={open}
+                className="rounded-full p-2.5 text-ink-2 transition-colors hover:bg-card-2 hover:text-ink md:hidden"
+              >
+                {open ? <X size={19} /> : <Menu size={19} />}
+              </button>
+            </div>
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="md:hidden text-gray-300 hover:text-white transition-colors"
-          >
-            {isOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
+          {open && (
+            <div className="menu-in mt-2 space-y-1 border-t border-line pt-2 md:hidden">
+              {links.map((link, i) => (
+                <a
+                  key={link.id}
+                  href={`#${link.id}`}
+                  onClick={() => setOpen(false)}
+                  style={{ "--d": `${i * 60}ms` }}
+                  className="menu-item flex items-center justify-between rounded-2xl px-4 py-3 text-ink-2 transition-colors hover:bg-card-2 hover:text-ink"
+                >
+                  {link.label}
+                  <ArrowUpRight size={16} />
+                </a>
+              ))}
 
-        {/* Mobile Navigation */}
-        {isOpen && (
-          <div className="md:hidden mt-4 pb-4 space-y-4 animate-fade-in">
-            {['Projects', 'Skills', 'About', 'Contact'].map((item) => (
               <a
-                key={item}
-                href={`#${item.toLowerCase()}`}
-                onClick={() => setIsOpen(false)}
-                className="block text-gray-300 hover:text-white hover:translate-x-2 transition-all duration-200"
+                href={site.figma}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setOpen(false)}
+                style={{ "--d": `${links.length * 60}ms` }}
+                className="menu-item flex items-center justify-between rounded-2xl px-4 py-3 text-ink-2 transition-colors hover:bg-card-2 hover:text-ink"
               >
-                {item}
+                <span className="flex items-center gap-2.5">
+                  <FigmaLogo size={15} />
+                  Figma
+                </span>
+                <ArrowUpRight size={16} />
               </a>
-            ))}
-            <button className="w-full px-6 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full font-medium hover:shadow-lg hover:shadow-purple-500/50 transition-all duration-300">
-              Hire Me
-            </button>
-          </div>
-        )}
-      </div>
-    </nav>
+            </div>
+          )}
+        </nav>
+      </header>
+    </>
   );
 }

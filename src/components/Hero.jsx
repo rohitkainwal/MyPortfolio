@@ -1,82 +1,227 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowDown, Github, Linkedin, Mail, Code2 } from 'lucide-react';
+import { useState } from "react";
+import { ArrowDown, MapPin } from "lucide-react";
+import MapMark from "./MapMark";
+import Surface from "./Surface";
+import Magnetic from "./Magnetic";
+import SplitText from "./SplitText";
+import useCountUp from "../hooks/useCountUp";
+import { socials } from "../data/socials";
+import { marquee, site, stats } from "../data/site";
+
 
 export default function Hero() {
-  const [displayText, setDisplayText] = useState('');
-  const fullText = 'Frontend / MERN Stack Developer';
-  
-  useEffect(() => {
-    let index = 0;
-    const timer = setInterval(() => {
-      if (index <= fullText.length) {
-        setDisplayText(fullText.slice(0, index));
-        index++;
-      } else {
-        clearInterval(timer);
-      }
-    }, 50);
-    return () => clearInterval(timer);
-  }, []);
-
   return (
-    <section className="relative min-h-screen flex items-center justify-center text-center px-6 overflow-hidden bg-black">
-      <div className="relative z-10 max-w-4xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-500/10 border border-purple-500/30 rounded-full mb-8">
-          <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
-          <span className="text-sm text-gray-300">Available for work</span>
+    <section id="home" className="px-4 pt-28 md:pt-32">
+      <div className="mx-auto max-w-6xl">
+        <div className="grid gap-4 lg:grid-cols-12">
+          {/* Intro */}
+          <Surface
+            style={{ "--d": "0ms" }}
+            className="card glass-editor rise flex flex-col justify-between gap-10 p-8 md:p-11 lg:col-span-7"
+          >
+            <div>
+              <span className="chip">
+                <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-current" />
+                Available for work
+              </span>
+
+              <p className="mt-6 text-[13px] text-ink-2">
+                <span aria-hidden="true">👋</span> Hi, I&apos;m {site.name} — a
+                freelance
+              </p>
+
+              <h1 className="display-hero mt-3 text-[2.4rem] sm:text-[3.4rem]">
+                <SplitText text="MERN stack" delay={90} step={11} />
+                <br />
+                <SplitText text="developer" delay={215} step={11} />
+              </h1>
+
+              <p className="mt-6 max-w-md text-[13px] leading-relaxed text-ink-2">
+                {site.intro}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <Magnetic>
+                <a href="#contact" className="btn">
+                  Contact me
+                </a>
+              </Magnetic>
+              <Magnetic>
+                <a href={site.resume} download className="btn btn-ghost">
+                  Download CV
+                </a>
+              </Magnetic>
+            </div>
+          </Surface>
+
+          {/* Side bento */}
+          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-5">
+            <Surface
+              style={{ "--d": "70ms" }}
+              className="card rise flex flex-col p-6"
+            >
+              <p className="text-[15px] font-semibold">{site.name}</p>
+              <span className="chip mt-3 self-start">
+                {site.shortRole}
+              </span>
+
+              {/* Where I'm based */}
+              <div className="relative my-5 flex-1 overflow-hidden rounded-2xl border border-line bg-card-2">
+                <MapMark className="map-fade h-full min-h-24 w-full" />
+                <p className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 p-3 text-[11px] text-ink-2">
+                  <MapPin size={12} />
+                  {site.location}
+                </p>
+              </div>
+
+              <p className="text-[12px] text-ink-2">
+                {site.years} years designing & building for the web.
+              </p>
+            </Surface>
+
+            <Photo />
+
+            <Surface
+              style={{ "--d": "170ms" }}
+              className="card rise flex items-center justify-between gap-4 p-6 sm:col-span-2"
+            >
+              <p className="display text-base leading-tight">
+                Let&apos;s build
+                <br />
+                something good.
+              </p>
+              <div className="flex gap-2">
+                {socials.map((social) => {
+                  const Icon = social.Icon;
+                  return (
+                    <Magnetic key={social.label} strength={0.4}>
+                      <a
+                        href={social.href}
+                        target={
+                          social.href.startsWith("http") ? "_blank" : undefined
+                        }
+                        rel="noopener noreferrer"
+                        aria-label={social.label}
+                        title={social.label}
+                        style={{ color: social.color }}
+                        className="grid h-11 w-11 place-items-center rounded-full border border-line bg-card transition-[scale,box-shadow] duration-300 hover:scale-105 hover:shadow-md"
+                      >
+                        <Icon size={17} />
+                      </a>
+                    </Magnetic>
+                  );
+                })}
+              </div>
+            </Surface>
+          </div>
         </div>
 
-        <h1 className="text-5xl md:text-7xl font-bold mb-6 text-white">
-          Hi, I'm <span className="bg-gradient-to-r from-purple-400 via-pink-500 to-blue-500 bg-clip-text text-transparent">Ajay Kumar</span>
-        </h1>
-
-        <div className="mb-4 h-16 flex items-center justify-center">
-          <p className="text-xl md:text-2xl text-gray-300 font-medium">
-            {displayText}
-            <span className="inline-block w-0.5 h-6 bg-purple-500 ml-1 animate-pulse"></span>
-          </p>
+        {/* Stats */}
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          {stats.map((stat, i) => (
+            <Stat
+              key={stat.label}
+              stat={stat}
+              tint={i + 1}
+              delay={210 + i * 50}
+            />
+          ))}
         </div>
 
-        <p className="mt-4 text-gray-400 max-w-2xl mx-auto text-lg leading-relaxed">
-          with strong UI skills and hands-on experience in React, Node.js and MongoDB. 
-          I build beautiful, responsive web applications that users love.
-        </p>
-
-        <div className="flex justify-center gap-4 mt-8">
-          <a href="https://github.com" target="_blank" rel="noopener noreferrer" 
-             className="p-3 bg-gray-800/50 border border-gray-700 rounded-lg hover:bg-purple-500/20 hover:border-purple-500 transition-all duration-300 hover:scale-110">
-            <Github size={24} className="text-gray-300" />
-          </a>
-          <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer"
-             className="p-3 bg-gray-800/50 border border-gray-700 rounded-lg hover:bg-blue-500/20 hover:border-blue-500 transition-all duration-300 hover:scale-110">
-            <Linkedin size={24} className="text-gray-300" />
-          </a>
-          <a href="mailto:ajay@example.com"
-             className="p-3 bg-gray-800/50 border border-gray-700 rounded-lg hover:bg-pink-500/20 hover:border-pink-500 transition-all duration-300 hover:scale-110">
-            <Mail size={24} className="text-gray-300" />
-          </a>
-          <a href="#projects"
-             className="p-3 bg-gray-800/50 border border-gray-700 rounded-lg hover:bg-green-500/20 hover:border-green-500 transition-all duration-300 hover:scale-110">
-            <Code2 size={24} className="text-gray-300" />
-          </a>
+        {/* Tech marquee — two rows running opposite ways on a tipped plane */}
+        <div className="marquee marquee-mask marquee-sheen card rise mt-4 overflow-hidden py-8">
+          {/* `perspective` gets its own wrapper — the card above it carries
+              backdrop-filter and a mask, which flatten 3D on their element. */}
+          <div className="marquee-tilt">
+            <div className="marquee-deck space-y-3">
+              <MarqueeRow items={marquee} />
+              <MarqueeRow items={[...marquee].reverse()} reverse back />
+            </div>
+          </div>
         </div>
 
-        <div className="mt-10 flex flex-col sm:flex-row justify-center gap-4">
-          <a href="#projects" 
-             className="group px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg font-semibold text-white hover:shadow-lg hover:shadow-purple-500/50 transition-all duration-300 hover:scale-105 flex items-center justify-center gap-2">
-            View Projects
-            <ArrowDown size={20} className="group-hover:translate-y-1 transition-transform" />
-          </a>
-          <a href="/resume.pdf" download 
-             className="px-8 py-4 bg-gray-800/50 border-2 border-purple-500/50 rounded-lg font-semibold text-white hover:bg-purple-500/10 hover:border-purple-500 transition-all duration-300 hover:scale-105">
-            Download Resume
-          </a>
-        </div>
-
-        <div className="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce">
-          <ArrowDown size={32} className="text-purple-400/50" />
-        </div>
+        <a
+          href="#projects"
+          className="mx-auto mt-10 flex w-fit items-center gap-2 text-[12px] text-ink-3 transition-colors hover:text-ink"
+        >
+          Scroll to see my work
+          <ArrowDown size={14} className="animate-bounce" />
+        </a>
       </div>
     </section>
+  );
+}
+
+// `tint` picks one of the three .stat-card--N hues defined in index.css.
+function Stat({ stat, tint, delay }) {
+  const { ref, display } = useCountUp(stat.value);
+
+  return (
+    <Surface
+      style={{ "--d": `${delay}ms` }}
+      className={`card stat-card stat-card--${tint} rise shine overflow-hidden p-6`}
+    >
+      <p ref={ref} className="stat-value display text-2xl tabular-nums">
+        {display}
+      </p>
+      <p className="mono mt-2 text-[11px] uppercase tracking-[0.06em] text-ink-3">
+        {stat.label}
+      </p>
+    </Surface>
+  );
+}
+
+// `back` sits the row further into the deck — see .marquee-row--back. The
+// wrapper exists so the depth offset and the scroll animation aren't fighting
+// over `transform` on one element.
+function MarqueeRow({ items, reverse = false, back = false }) {
+  return (
+    <div className={`marquee-row ${back ? "marquee-row--back" : ""}`}>
+      <div
+        className={`flex w-max gap-3 ${
+          reverse ? "animate-marquee-reverse" : "animate-marquee"
+        }`}
+      >
+        {[...items, ...items].map((tech, i) => (
+          <span key={`${tech}-${i}`} className="chip-tech mono">
+            {tech}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Photo is desaturated and faded into the card (see .photo-frame in index.css)
+// so it blends with the layout. Falls back to initials if the file is missing.
+function Photo() {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <Surface
+        style={{ "--d": "120ms" }}
+        className="card rise grid min-h-52 place-items-center"
+      >
+        <span className="display text-2xl text-ink-3">
+          {site.initials}
+        </span>
+      </Surface>
+    );
+  }
+
+  return (
+    <Surface
+      style={{ "--d": "120ms" }}
+      className="card photo-frame rise min-h-52"
+    >
+      <img
+        src={site.photo}
+        alt={site.name}
+        onError={() => setFailed(true)}
+        className="float-soft h-full w-full object-cover"
+      />
+    </Surface>
   );
 }
