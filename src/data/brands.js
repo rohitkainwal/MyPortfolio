@@ -28,4 +28,17 @@ export const brands = {
   // WriteHub runs a dark UI with a switchable accent. Cyan is the one it ships
   // selected, and the rest are colours from its own theme picker.
   writehub: ["#1FC7DE", "#22D3EE", "#4F7DF3", "#7C3AED", "#E0338A"],
+
+  // The amber in the TeQ Mavens mark, sampled off the logo file itself: every
+  // saturated pixel in it lands on #E09020 give or take a step, so the ramp is
+  // built around that rather than around a guess at what the gold looks like.
+  teqmavens: ["#F7C878", "#F0A838", "#E09020", "#B87318", "#8A5410"],
+
+  // The three skills cards take the colour of the tool each group leads with —
+  // Figma purple, React cyan, Node green. Ramps of one hue each, for the same
+  // reason the company palettes are: three rainbows side by side would be a
+  // decoration, while three hues that each mean something are a legend.
+  design: ["#DCC6FF", "#BE93FF", "#A259FF", "#7A35D6", "#53219B"],
+  frontend: ["#C7F1FE", "#9AE7FD", "#61DAFB", "#2BA8CC", "#1B7490"],
+  backend: ["#C3E2BA", "#96CB88", "#5FA04E", "#44763A", "#2C4F26"],
 };

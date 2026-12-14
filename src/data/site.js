@@ -48,6 +48,7 @@ export const stats = [
 export const skills = [
   {
     title: "Design",
+    brand: "design",
     items: [
       "Figma",
       "Wireframing",
@@ -58,10 +59,12 @@ export const skills = [
   },
   {
     title: "Frontend",
+    brand: "frontend",
     items: ["React", "JavaScript", "Tailwind CSS", "HTML & CSS", "Redux"],
   },
   {
     title: "Backend & tools",
+    brand: "backend",
     items: ["Node.js", "Express", "MongoDB", "Git & GitHub", "Vercel"],
   },
 ];

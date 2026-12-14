@@ -95,15 +95,22 @@ const domainOf = (url) => new URL(url).hostname.replace(/^www[.]/, "");
 // button would outweigh the line of copy next to it.
 function ClientWork() {
   return (
-    <Surface className="card overflow-hidden">
-      <div className="flex items-baseline justify-between gap-3 p-6 pb-4 sm:p-8 sm:pb-5">
+    <Surface className="card group/card relative overflow-hidden">
+      {/* Both rows were built at the same studio, so the card takes its amber
+          rather than each row carrying a wash of its own. */}
+      <BrandWash brand="teqmavens" />
+
+      <div className="relative flex items-center justify-between gap-3 p-6 pb-4 sm:p-8 sm:pb-5">
         <h3 className="display text-lg sm:text-xl">Company &amp; client work</h3>
-        <span className="mono text-[11px] text-ink-3">
-          {String(clients.length).padStart(2, "0")}
-        </span>
+        <div className="flex items-center gap-3">
+          <Swatches brand="teqmavens" />
+          <span className="mono text-[11px] text-ink-3">
+            {String(clients.length).padStart(2, "0")}
+          </span>
+        </div>
       </div>
 
-      <ul>
+      <ul className="relative">
         {clients.map((client) => (
           <li key={client.name}>
             {/* One stacked block at every width rather than a row that turns
