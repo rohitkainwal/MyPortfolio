@@ -17,7 +17,7 @@ export default function Hero() {
           {/* Intro */}
           <Surface
             style={{ "--d": "0ms" }}
-            className="card glass-editor rise flex flex-col justify-between gap-10 p-8 md:p-11 lg:col-span-7"
+            className="card glass-editor rise flex min-w-0 flex-col justify-between gap-10 p-8 md:p-11 lg:col-span-7"
           >
             <div>
               <span className="chip">
@@ -25,15 +25,24 @@ export default function Hero() {
                 Available for work
               </span>
 
-              <p className="mt-6 text-[13px] text-ink-2">
-                <span aria-hidden="true">👋</span> Hi, I&apos;m {site.name} — a
-                freelance
+              {/* Reads straight into the headline below: "…a freelance /
+                  UI/UX developer". The name is the one word in the line that
+                  should land, so it takes --ink and the weight while the rest
+                  sits back at --ink-3. */}
+              <p className="mt-6 flex flex-wrap items-center gap-x-1.5 text-[13px] text-ink-3">
+                <span aria-hidden="true" className="wave">
+                  👋
+                </span>
+                <span>Hi, I&apos;m</span>
+                <span className="font-semibold text-ink">{site.name}</span>
+                <span aria-hidden="true">—</span>
+                <span>a freelance</span>
               </p>
 
               <h1 className="display-hero mt-3 text-[2.4rem] sm:text-[3.4rem]">
-                <SplitText text="MERN stack" delay={90} step={11} />
+                <SplitText text="UI/UX" delay={90} step={11} />
                 <br />
-                <SplitText text="developer" delay={215} step={11} />
+                <SplitText text="developer" delay={150} step={11} />
               </h1>
 
               <p className="mt-6 max-w-md text-[13px] leading-relaxed text-ink-2">
@@ -56,7 +65,7 @@ export default function Hero() {
           </Surface>
 
           {/* Side bento */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-5">
+          <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:col-span-5">
             <Surface
               style={{ "--d": "70ms" }}
               className="card rise flex flex-col p-6"
@@ -84,14 +93,14 @@ export default function Hero() {
 
             <Surface
               style={{ "--d": "170ms" }}
-              className="card rise flex items-center justify-between gap-4 p-6 sm:col-span-2"
+              className="card rise flex flex-col items-start justify-between gap-5 p-6 sm:col-span-2 min-[400px]:flex-row min-[400px]:items-center min-[400px]:gap-4"
             >
               <p className="display text-base leading-tight">
                 Let&apos;s build
                 <br />
                 something good.
               </p>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 {socials.map((social) => {
                   const Icon = social.Icon;
                   return (

@@ -7,7 +7,7 @@ import FigmaLogo from "./FigmaLogo";
 import BrandWash, { Swatches } from "./BrandWash";
 import TechIcon from "./TechIcon";
 import { brands } from "../data/brands";
-import { projects } from "../data/Projects";
+import { clients, projects } from "../data/Projects";
 import { site } from "../data/site";
 
 export default function Projects() {
@@ -34,6 +34,10 @@ export default function Projects() {
             </Reveal>
           ))}
         </div>
+
+        <Reveal delay={90} className="mt-4">
+          <ClientWork />
+        </Reveal>
 
         {/* Four doors out of the section, each in its own brand's colours.
             Two-up on tablet rather than four, which would shave the titles
@@ -79,6 +83,74 @@ export default function Projects() {
         </div>
       </div>
     </section>
+  );
+}
+
+// "https://www.bimquote.com/" -> "bimquote.com". Same call handleOf makes
+// below: derived from the link so the two can't drift apart.
+const domainOf = (url) => new URL(url).hostname.replace(/^www[.]/, "");
+
+// The client sites, one row each. A row is a link end to end rather than a card
+// with a button in it — there is only one thing to open, and at this size a
+// button would outweigh the line of copy next to it.
+function ClientWork() {
+  return (
+    <Surface className="card overflow-hidden">
+      <div className="flex items-baseline justify-between gap-3 p-6 pb-4 sm:p-8 sm:pb-5">
+        <h3 className="display text-lg sm:text-xl">Company &amp; client work</h3>
+        <span className="mono text-[11px] text-ink-3">
+          {String(clients.length).padStart(2, "0")}
+        </span>
+      </div>
+
+      <ul>
+        {clients.map((client) => (
+          <li key={client.name}>
+            {/* One stacked block at every width rather than a row that turns
+                into a column: the three-column version squeezed the name to a
+                word a line on a phone, and the role has no business being the
+                widest thing in the row. */}
+            <a
+              href={client.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group block border-t border-line px-6 py-5 transition-colors hover:bg-card-2 sm:px-8"
+            >
+              <span className="flex items-baseline gap-3">
+                <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                  <span className="text-[14px] font-semibold">
+                    {client.name}
+                  </span>
+                  <span className="mono text-[11px] text-ink-3">
+                    {domainOf(client.url)}
+                  </span>
+                  {client.org && (
+                    <span className="mono text-[11px] text-ink-3">
+                      at {client.org}
+                    </span>
+                  )}
+                </span>
+
+                <ArrowUpRight
+                  size={16}
+                  className="ml-auto shrink-0 text-ink-3 transition-[transform,color] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
+                />
+              </span>
+
+              <span className="mt-2 block text-[12px] leading-relaxed text-ink-2">
+                {client.note}
+              </span>
+
+              {/* .chip-mini sets its own display, and index.css is unlayered —
+                  so it outranks Tailwind's display utilities and can't be
+                  toggled with hidden/inline-flex. It sits on its own line at
+                  every width instead. */}
+              <span className="chip-mini mono mt-3">{client.role}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Surface>
   );
 }
 

@@ -132,6 +132,14 @@ html {
   scroll-padding-top: 7rem;
 }
 
+/* Lenis flags itself on <html> once it has mounted and is driving the scroll.
+   Native smooth scrolling would animate the same anchor jump underneath it, so
+   it stands down — and stays in place for everyone else: before the script
+   runs, and under reduced motion, where Lenis switches itself off. */
+html.lenis {
+  scroll-behavior: auto;
+}
+
 body {
   background-color: var(--bg);
   background-image: linear-gradient(
@@ -368,6 +376,42 @@ body {
 }
 .foot-link:hover::after {
   scale: 1 1;
+}
+
+/* A logo someone else drew, shown as they drew it.
+   TeQ Mavens' wordmark is chrome: every pixel of it sits above half
+   luminance, so on a light card it washes out into the paper. It gets its own
+   plate rather than the card's — one constant near-black in both themes, which
+   is the ground the mark was drawn for, and which keeps the lockup identical
+   when the theme flips instead of half-vanishing in one of them. The border
+   and hover glow are white alphas for the same reason: they sit on that
+   constant, not on --card, so they can't be token-driven. */
+.logo-plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: #15181c;
+  padding: 6px 10px;
+  color: rgb(255 255 255 / 0.45);
+  transition: border-color 0.4s var(--ease), box-shadow 0.4s var(--ease),
+    color 0.4s var(--ease);
+}
+.logo-plate img {
+  height: 15px;
+  width: auto;
+}
+.logo-plate:hover {
+  border-color: rgb(255 255 255 / 0.3);
+  box-shadow: 0 10px 26px -16px rgb(0 0 0 / 0.75);
+  color: rgb(255 255 255 / 0.8);
+}
+.logo-plate svg {
+  transition: translate 0.3s var(--ease);
+}
+.logo-plate:hover svg {
+  translate: 1px -1px;
 }
 
 /* Each button already carries its brand hue as `color`, so the ring and the
@@ -1022,6 +1066,20 @@ body {
   user-select: none;
   will-change: transform, opacity;
 }
+/* A phone gets half as many chips (see NARROW in TechRing) and a smaller pill
+   to put them in, which buys back the room the ellipse lost with the viewport. */
+@media (max-width: 639px) {
+  .ring-viewport {
+    height: 168px;
+  }
+  .ring-item {
+    height: 34px;
+    gap: 7px;
+    padding: 0 12px 0 10px;
+    font-size: 11px;
+  }
+}
+
 /* Logos carry their own brand colour, so they are the one thing on the ring
    that must not dim with the chip text. */
 .tech-icon {
@@ -1218,6 +1276,31 @@ body {
 }
 .pulse-dot {
   animation: pulse-dot 2.4s ease-in-out infinite;
+}
+
+/* The hand in the hero greeting. The origin is down at the wrist so it pivots
+   there instead of the whole glyph swinging, and it runs twice and stops —
+   unlike the dot above it, this sits right under the headline, and a loop that
+   never ends keeps pulling the eye off the words. */
+@keyframes wave-hand {
+  0%,
+  55%,
+  100% {
+    rotate: 0deg;
+  }
+  12%,
+  36% {
+    rotate: 16deg;
+  }
+  24%,
+  48% {
+    rotate: -8deg;
+  }
+}
+.wave {
+  display: inline-block;
+  transform-origin: 70% 75%;
+  animation: wave-hand 2.4s var(--ease) 0.6s 2;
 }
 
 .btn:active {

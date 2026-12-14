@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import TechIcon from "./TechIcon";
 import { techTints } from "../data/tech";
 
@@ -27,7 +27,32 @@ const TINT_FOCUS = 12;
 // across a wash this soft and cut the writes to a handful per revolution.
 const TINT_STEP = 4;
 
+// Below this the ring shows every other chip. Ten of them sit 36 degrees apart,
+// which on a phone-width ellipse puts neighbours closer together than a chip is
+// wide — they stop reading as depth and start reading as a pile. Five at 72
+// degrees clear each other, and the three skills cards above the ring already
+// list every tool in full.
+const NARROW = "(max-width: 639px)";
+
 export default function TechRing({ items }) {
+  const [narrow, setNarrow] = useState(
+    () => window.matchMedia(NARROW).matches
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia(NARROW);
+    const onChange = () => setNarrow(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  // Every other one, so what is left is still spread across the whole list
+  // rather than being the first half of it.
+  const shown = useMemo(
+    () => (narrow ? items.filter((_, i) => i % 2 === 0) : items),
+    [narrow, items]
+  );
+
   const stageRef = useRef(null);
   const viewportRef = useRef(null);
   const chipsRef = useRef([]);
@@ -48,14 +73,19 @@ export default function TechRing({ items }) {
     let radiusX = 0;
     let lastTint = "";
 
-    // Keep the widest chip clear of the card's edges. The inset grew with the
-    // logos — a chip is a little over 30px wider than it was label-only.
+    // Keep the widest chip clear of the card's edges. Measured rather than
+    // guessed at: the chips shrink with the viewport and the list they are
+    // built from changes, so a hard-coded inset is wrong the moment either does.
     const measure = () => {
-      radiusX = Math.max(viewport.clientWidth / 2 - 104, 80);
+      const widest = chipsRef.current.reduce(
+        (w, el) => Math.max(w, el?.offsetWidth ?? 0),
+        0
+      );
+      radiusX = Math.max(viewport.clientWidth / 2 - widest / 2 - 8, 60);
     };
 
     const place = () => {
-      const step = (Math.PI * 2) / items.length;
+      const step = (Math.PI * 2) / shown.length;
       const spin = (motion.current.angle * Math.PI) / 180;
 
       // Brand hues of the front-facing chips, weighted by how square-on they
@@ -83,7 +113,7 @@ export default function TechRing({ items }) {
 
         // Chips past the halfway point are behind the viewer and contribute
         // nothing, which is what stops the far side washing the hue back out.
-        const tint = near > 0 && techTints[items[i]];
+        const tint = near > 0 && techTints[shown[i]];
         if (!tint) return;
 
         const w = near ** TINT_FOCUS;
@@ -113,6 +143,10 @@ export default function TechRing({ items }) {
       raf = requestAnimationFrame(loop);
     };
 
+    // React only fills refs for what it rendered, so drop any left behind by a
+    // longer list before anything measures or places them.
+    chipsRef.current.length = shown.length;
+
     const start = () => {
       cancelAnimationFrame(raf);
       measure();
@@ -134,7 +168,7 @@ export default function TechRing({ items }) {
       window.removeEventListener("resize", onResize);
       reduce.removeEventListener("change", start);
     };
-  }, [items]);
+  }, [shown]);
 
   const onPointerDown = (e) => {
     const m = motion.current;
@@ -179,7 +213,7 @@ export default function TechRing({ items }) {
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
         >
-          {items.map((item, i) => (
+          {shown.map((item, i) => (
             <span
               key={item}
               ref={(el) => {

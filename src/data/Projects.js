@@ -21,7 +21,7 @@ export const projects = [
   {
     title: "WriteHub",
     year: "2026",
-    tagline: "Full-stack MERN blog",
+    tagline: "Blog platform, designed & built",
     description:
       "Blogging platform where users write, save and publish posts — with drafts, a trending feed, search, and a theming system with dark mode and accent colours.",
     tech: ["React", "Node.js", "Express", "MongoDB"],
@@ -38,9 +38,29 @@ export const projects = [
       "Product listing with filtering, a persistent cart and a fully responsive checkout layout.",
     tech: ["React", "JavaScript", "CSS"],
     github: "https://github.com/rohitkainwal/e-commerce",
-    live: "",
+    live: "https://e-commerce-mocha-omega-23.vercel.app/",
     figma: "https://www.figma.com/proto/0RGpD7q0CSo2jmFTjNaGix/E-commerce?page-id=0%3A1&node-id=33-2183&viewport=-41020%2C-2200%2C0.5&t=j9oAgEE8DUINpKYh-1&scaling=min-zoom&content-scaling=fixed",
     image: "/naturescart.png",
     brand: "naturescart",
+  },
+];
+
+// Sites built for other companies. Short entries, not cards: the work shipped
+// under someone else's brand, so each row names the product, says what it does
+// in a line and links out — no screenshot, no write-up to speak for it.
+export const clients = [
+  {
+    name: "BIMQuote",
+    note: "Construction platform that turns 2D house plans into 3D models, trade-by-trade material takeoffs and contractor quotes.",
+    role: "UI/UX & frontend",
+    org: "TeQ Mavens",
+    url: "https://www.bimquote.com/",
+  },
+  {
+    name: "RAM Windows & Doors",
+    note: "Product catalogue and showroom site for a Texas custom aluminium window and door manufacturer.",
+    role: "UI/UX & frontend",
+    org: "TeQ Mavens",
+    url: "https://ramwindows.com",
   },
 ];

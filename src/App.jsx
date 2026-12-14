@@ -1,4 +1,5 @@
 import { Toaster } from "react-hot-toast";
+import useSmoothScroll from "./hooks/useSmoothScroll";
 import Backdrop from "./components/Backdrop";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
@@ -10,6 +11,8 @@ import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 
 export default function App() {
+  useSmoothScroll();
+
   return (
     <>
       <a href="#main" className="skip-link">

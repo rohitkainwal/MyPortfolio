@@ -17,7 +17,7 @@ export default function Skills() {
         <SectionHeading
           eyebrow="Toolkit"
           title="What I work with"
-          subtitle="The stack I reach for on most projects — comfortable across the whole MERN flow."
+          subtitle="What I reach for on most projects — interfaces designed in Figma, built out in React, with enough backend to wire them up."
         />
 
         <div className="grid gap-4 md:grid-cols-3">

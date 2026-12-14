@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import Reveal from "./Reveal";
 import TechIcon from "./TechIcon";
+import { scrollToTop } from "../hooks/useSmoothScroll";
 import { socials } from "../data/socials";
 import { site } from "../data/site";
 
@@ -109,7 +110,7 @@ export default function Footer() {
       {/* No <Magnetic> here: it drives `translate`, which is the same property
           Tailwind's translate-y-* utilities use to show and hide this. */}
       <button
-        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        onClick={scrollToTop}
         aria-label="Back to top"
         className={`group fixed bottom-6 right-6 z-40 grid h-12 w-12 place-items-center rounded-full bg-btn text-btn-ink shadow-lg transition-all duration-300 hover:scale-110 ${
           showTop

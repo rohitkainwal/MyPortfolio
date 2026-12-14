@@ -1,4 +1,10 @@
-import { Webhook } from "lucide-react";
+import {
+  Component,
+  Frame,
+  MonitorSmartphone,
+  PenTool,
+  Webhook,
+} from "lucide-react";
 import {
   SiCss3,
   SiExpress,
@@ -50,6 +56,23 @@ export const tech = {
   Vite: { Icon: SiVite, color: "#646CFF", tint: [100, 108, 255] },
   "REST APIs": { Icon: Webhook, color: "var(--ink-2)", tint: [46, 140, 136] },
   CSS: { Icon: SiCss3, color: "#1572B6", tint: [21, 114, 182] },
+
+  // The design skills are practices, not products, so no logo exists for them.
+  // Same call REST APIs makes above: a lucide glyph in --ink-2 rather than a
+  // mark pretending to be a brand, with wash hues borrowed from --wash-2..5 —
+  // the band the page already drifts through top to bottom.
+  Wireframing: { Icon: PenTool, color: "var(--ink-2)", tint: [79, 115, 146] },
+  Prototyping: { Icon: Frame, color: "var(--ink-2)", tint: [91, 107, 168] },
+  "Design systems": {
+    Icon: Component,
+    color: "var(--ink-2)",
+    tint: [138, 124, 176],
+  },
+  "Responsive UI": {
+    Icon: MonitorSmartphone,
+    color: "var(--ink-2)",
+    tint: [79, 165, 140],
+  },
 
   // The rest of the skills lists. Same rules as above: a real brand colour
   // where the product has one that survives both themes, --ink where it does

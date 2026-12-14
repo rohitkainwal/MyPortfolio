@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import Reveal from "./Reveal";
 import Surface from "./Surface";
 import Magnetic from "./Magnetic";
-import { experience, site } from "../data/site";
+import { experience } from "../data/site";
 
 export default function About() {
   return (
@@ -23,10 +23,11 @@ export default function About() {
                   my experience?
                 </h2>
                 <p className="mt-6 max-w-md text-[13px] leading-relaxed text-ink-2">
-                  I spent {site.years} years as a web designer before moving into
-                  development, so I think about the interface and the API in the
-                  same pass. I care about clean layouts, sensible components and
-                  code that&apos;s easy to pick back up.
+                  I&apos;ve designed and built interfaces since 2021 — client
+                  products at a software studio, freelance since. Doing both
+                  means the layout and the component API get decided in the same
+                  pass: clear hierarchy, reusable components, and designs that
+                  survive real content.
                 </p>
               </div>
 
@@ -57,7 +58,40 @@ export default function About() {
                     />
                     <Surface className="card shine h-full overflow-hidden p-8">
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <p className="text-[13px] text-ink-3">{job.org}</p>
+                        {/* Three ways to write the employer, in order: the
+                            real logo on its plate, a plain link, or just the
+                            name. .foot-link is the underline-wipe from the
+                            footer — named for where it landed first, but the
+                            rule is generic, so the name borrows it. */}
+                        {job.logo ? (
+                          <a
+                            href={job.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="logo-plate"
+                          >
+                            <img
+                              src={job.logo}
+                              alt={job.org}
+                              width={500}
+                              height={81}
+                              loading="lazy"
+                              decoding="async"
+                            />
+                            <ArrowUpRight size={12} aria-hidden="true" />
+                          </a>
+                        ) : job.url ? (
+                          <a
+                            href={job.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="foot-link text-[13px] text-ink-3 transition-colors hover:text-ink"
+                          >
+                            {job.org}
+                          </a>
+                        ) : (
+                          <p className="text-[13px] text-ink-3">{job.org}</p>
+                        )}
                         {current && <span className="tl-now mono">Current</span>}
                       </div>
                       <h3 className="mt-3 text-base font-semibold">
