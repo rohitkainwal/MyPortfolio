@@ -90,10 +90,18 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0b0e0e;
-  --card: #141918;
-  --card-2: #1c2221;
-  --line: rgb(255 255 255 / 0.09);
+  /* Dark UI reads depth by getting lighter as a surface comes forward, not
+     darker. These used to run the other way once the page wash was over them:
+     the wash lifted the background to l11-12 while a card, 72% opaque over it,
+     sat at l9 — so every card was measurably darker than the page it was
+     supposed to be sitting on, and only its hairline said where it ended.
+     Each step is now clear of the one behind it: page l5, card l15, card-2
+     l18, which lands around five points of lightness between the page and a
+     card after the wash. */
+  --bg: #0a0d0d;
+  --card: #212827;
+  --card-2: #2a3231;
+  --line: rgb(255 255 255 / 0.11);
   --ink: #f2f5f4;
   --ink-2: #9aa4a3;
   --ink-3: #6b7574;
@@ -116,11 +124,15 @@
   --map-road: #3c4757;
   --map-highway: #8a7333;
   --map-pin: #ea4335;
-  --wash-1: rgb(46 140 136 / 0.14);
-  --wash-2: rgb(79 165 140 / 0.1);
-  --wash-3: rgb(79 115 146 / 0.12);
-  --wash-4: rgb(91 107 168 / 0.1);
-  --wash-5: rgb(138 124 176 / 0.13);
+  /* Lighter than they were. At the old alphas the wash was doing two jobs at
+     once — colouring the page and lifting it — and the lifting is what put the
+     background above the cards. Colour only now; the lifting is the surface
+     tokens' job. */
+  --wash-1: rgb(46 140 136 / 0.1);
+  --wash-2: rgb(79 165 140 / 0.07);
+  --wash-3: rgb(79 115 146 / 0.085);
+  --wash-4: rgb(91 107 168 / 0.07);
+  --wash-5: rgb(138 124 176 / 0.095);
   --glass-top: rgb(255 255 255 / 0.16);
   --glass-edge: rgb(255 255 255 / 0.02);
   --glass-shadow: rgb(0 0 0 / 0.7);
@@ -498,6 +510,23 @@ p {
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   backdrop-filter: blur(20px) saturate(180%);
+}
+/* 72% of a dark card over a dark page is mostly page: the surface colour
+   barely survives the mix, which is the other half of why the cards sank. The
+   light theme keeps 72% — there the page is bright enough that a translucent
+   card still reads as a lighter plane. */
+[data-theme="dark"] .card {
+  /* A card also takes a few percent of the hue its section is lit in. --sec is
+     set on the section wrapper by .section-glow--* and inherits, so this is
+     the same colour the page behind the card is washed in — which is what
+     stops a neutral-ish grey card reading as a foreign object once the page
+     has drifted from teal to violet. The fallback is the teal the hero sits
+     in, which has no .section-glow of its own. */
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, rgb(var(--sec, 46 140 136)) 8%, var(--card)) 90%,
+    transparent
+  );
 }
 
 /* Heavier frosted treatment for the floating nav: a vertical tint so the top
