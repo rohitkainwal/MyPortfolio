@@ -511,7 +511,24 @@ p {
     color-mix(in srgb, var(--card) 62%, transparent)
   );
   backdrop-filter: blur(26px) saturate(190%);
-  box-shadow: 0 22px 50px -30px var(--glass-shadow);
+  /* Three layers rather than one. A single wide blur reads as fog under the
+     bar; stacking a tight contact shadow, a mid one and a wide ambient one is
+     what gives an edge something to sit on. The ambient layer is mixed with
+     the section's own hue, so the colour the bar is lit with is also the
+     colour it casts — and it travels between sections with --nav-ink. */
+  box-shadow: 0 2px 5px -3px var(--glass-shadow),
+    0 14px 30px -18px var(--glass-shadow),
+    0 34px 64px -34px
+      color-mix(in srgb, var(--nav-ink) 45%, var(--glass-shadow));
+}
+/* Once the page has moved, the bar is over content rather than over the top of
+   the hero, so it lifts further off it. .is-lifted is set by <Navbar /> from
+   the same scroll check that narrows the bar. */
+.glass.is-lifted {
+  box-shadow: 0 3px 8px -4px var(--glass-shadow),
+    0 20px 40px -20px var(--glass-shadow),
+    0 46px 90px -38px
+      color-mix(in srgb, var(--nav-ink) 62%, var(--glass-shadow));
 }
 /* A 1px ring masked to the border area only — a border-color can't fade from
    top to bottom, so the ring is drawn and then hollowed out. */
@@ -1315,10 +1332,74 @@ p {
 .scroll-progress > span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--tint-ink), var(--ink));
+  background: linear-gradient(90deg, var(--nav-ink), var(--tint-ink), var(--ink));
   opacity: 0.75;
   transform: scaleX(0);
   transform-origin: 0 50%;
+}
+
+/* --- navbar tint ---------------------------------------------------------
+   The bar takes the hue of whatever section is under it. <Navbar /> writes the
+   active section's id onto <html> — the same place the theme toggle writes —
+   and the hues below are the ones those sections already glow in, so the bar
+   is not inventing a palette, it is reading the one the page is lit with.
+
+   Both are registered properties. An unregistered custom property has no type,
+   so a browser can only swap it at the end of a transition, and a gradient
+   built on one swaps with it. Declared as <color>, they interpolate, and the
+   gradient travels between section hues instead of snapping. Where @property
+   is not supported the vars still resolve and the change simply lands at once,
+   which is the old behaviour rather than a broken one. */
+@property --nav-tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --nav-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+:root {
+  /* The teal the page opens on, matching the hero's end of the body wash. */
+  --nav-rgb: 46 140 136;
+  --nav-tint: rgb(var(--nav-rgb) / 0.26);
+  --nav-ink: rgb(var(--nav-rgb));
+  transition: --nav-tint 900ms var(--ease), --nav-ink 900ms var(--ease);
+}
+:root[data-sec="projects"] {
+  --nav-rgb: 79 165 140;
+}
+:root[data-sec="skills"] {
+  --nav-rgb: 79 115 146;
+}
+:root[data-sec="about"] {
+  --nav-rgb: 91 107 168;
+}
+:root[data-sec="contact"] {
+  --nav-rgb: 138 124 176;
+}
+/* A frosted dark bar eats colour, so it gets more of it to land in the same
+   place — the same trade .ring-stage already makes for its wash. */
+:root[data-theme="dark"] {
+  --nav-tint: rgb(var(--nav-rgb) / 0.36);
+}
+
+/* Lit from the leading corner and again, faintly, from the far one, so the bar
+   reads as sitting in the section's light rather than as having a coloured
+   patch on one end. z-index -1 puts the wash over the glass background and
+   under the links; .glass is already a stacking context by way of its
+   backdrop-filter, so the layer cannot escape the bar. */
+.nav-tint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(100deg, var(--nav-tint), transparent 58%),
+    radial-gradient(130% 190% at 94% 0%, var(--nav-tint), transparent 62%);
 }
 
 /* --- nav active pill ----------------------------------------------------- */
@@ -1329,7 +1410,7 @@ p {
   left: 0;
   z-index: -1;
   border-radius: 999px;
-  background: var(--card-2);
+  background: color-mix(in srgb, var(--nav-ink) 16%, var(--card-2));
   transform: translateX(var(--nav-x, 0px));
   width: var(--nav-w, 0px);
   opacity: var(--nav-o, 0);

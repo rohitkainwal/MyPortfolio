@@ -31,13 +31,21 @@ export default function Navbar() {
         const visible = entries
           .filter((e) => e.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setActive(visible.target.id);
+        if (!visible) return;
+        setActive(visible.target.id);
+        // Written to <html> rather than kept in state and handed down: the
+        // scroll-progress bar takes the same hue and is not inside this
+        // component, and the theme toggle already writes there.
+        document.documentElement.dataset.sec = visible.target.id;
       },
       { rootMargin: "-45% 0px -50% 0px", threshold: [0, 0.3, 0.6, 1] }
     );
 
     sections.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      delete document.documentElement.dataset.sec;
+    };
   }, []);
 
   // Slide the pill behind whichever link is active. Measuring beats animating
@@ -84,8 +92,8 @@ export default function Navbar() {
 
       <header className="fixed top-4 inset-x-0 z-50 px-4">
         <nav
-          className={`card glass mx-auto max-w-5xl px-3 py-2.5 transition-all duration-500 ${
-            scrolled ? "max-w-4xl" : ""
+          className={`card glass nav-tint mx-auto max-w-5xl px-3 py-2.5 transition-all duration-500 ${
+            scrolled ? "max-w-4xl is-lifted" : ""
           }`}
         >
           <div className="flex items-center justify-between gap-4">
