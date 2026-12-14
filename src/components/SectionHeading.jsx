@@ -18,7 +18,7 @@ export default function SectionHeading({ eyebrow, title, subtitle }) {
           <span aria-hidden="true" className="head-rule" />
         </div>
 
-        <h2 className="display display-section mt-5 text-3xl sm:text-4xl lg:text-5xl">
+        <h2 className="display display-section mt-5">
           {title}
         </h2>
         {subtitle && (

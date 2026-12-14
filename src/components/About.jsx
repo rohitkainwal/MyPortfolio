@@ -8,7 +8,7 @@ export default function About() {
   return (
     <section
       id="about"
-      className="section-glow section-glow--about px-4 pt-24"
+      className="section-glow section-glow--about px-4"
     >
       <div className="mx-auto max-w-6xl">
         <div className="grid gap-4 md:grid-cols-2">
@@ -18,9 +18,9 @@ export default function About() {
               <div>
                 <span className="chip">About me</span>
                 <h2 className="display mt-5 text-2xl sm:text-3xl">
-                  Wanna see
+                  Where I&apos;ve
                   <br />
-                  my experience?
+                  worked.
                 </h2>
                 <p className="mt-6 max-w-md text-[13px] leading-relaxed text-ink-2">
                   I&apos;ve designed and built interfaces since 2021 — client

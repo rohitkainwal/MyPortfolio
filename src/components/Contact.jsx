@@ -124,7 +124,7 @@ export default function Contact() {
   return (
     <section
       id="contact"
-      className="section-glow section-glow--contact px-4 pt-24"
+      className="section-glow section-glow--contact px-4"
     >
       <div className="mx-auto max-w-6xl">
         <div className="grid gap-4 md:grid-cols-2">
@@ -134,13 +134,13 @@ export default function Contact() {
               <div>
                 <span className="chip">Contact</span>
                 <h2 className="display mt-5 text-2xl sm:text-3xl">
-                  Let&apos;s connect
+                  Let&apos;s talk
                   <br />
-                  and create
+                  about the work.
                 </h2>
                 <p className="mt-6 max-w-md text-[13px] leading-relaxed text-ink-2">
-                  Got a project, a role, or just want to say hi? Drop me a
-                  message and I&apos;ll get back to you.
+                  A project, a role, or a question about something on this page
+                  — send it over and I&apos;ll come back to you.
                 </p>
               </div>
 

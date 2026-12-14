@@ -1,5 +1,12 @@
 // All the personal content in one place so I don't have to dig through JSX.
 
+// The year the first job in `experience` started. The stat card counts from
+// here and that entry's period is written from it, so the headline number and
+// the dates underneath it can't drift apart — and the number is right next
+// January without anyone remembering to change it.
+const CAREER_START = 2021;
+const years = String(new Date().getFullYear() - CAREER_START);
+
 export const site = {
   name: "Ajay Kumar",
   brand: "AJAY KUMAR",
@@ -8,13 +15,13 @@ export const site = {
   shortRole: "UI/UX", // used in the small hero badge
   location: "Karnal, Haryana",
   photo: "/profile.webp",
-  years: "3.9",
+  years,
   intro:
-    "I design interfaces and then build them — close to 4 years of UI/UX work, from Figma wireframes through to responsive, accessible React front-ends.",
+    "I design interfaces and then build them — from Figma wireframes through to responsive, accessible React front-ends that hold up on a phone.",
   // The one line in the accent band under the hero. Kept short on purpose —
   // it is set at display size, so a second sentence would not fit the shape.
   statement:
-    "I help startups and small teams turn rough ideas into interfaces people actually enjoy using — designed in Figma, built in React.",
+    "I help small teams turn rough ideas into interfaces people can actually use — designed in Figma, built in React.",
   email: "rohitkainwal@gmail.com",
   github: "https://github.com/rohitkainwal",
   linkedin: "https://www.linkedin.com/in/ajay-kumar-02a160444/",
@@ -25,10 +32,14 @@ export const site = {
   contactEndpoint: import.meta.env.VITE_CONTACT_ENDPOINT || "",
 };
 
+// Three numbers that can be checked against the rest of the page: the years
+// come from CAREER_START, and the products are the five sitting in Projects and
+// clients below. "100% responsive" was the fourth kind of number — the kind
+// that sounds like a claim and measures nothing.
 export const stats = [
-  { value: "3.9", label: "Years of experience" },
-  { value: "20+", label: "Interfaces shipped" },
-  { value: "100%", label: "Responsive builds" },
+  { value: `${years}+`, label: "Years of experience" },
+  { value: "20+", label: "Projects shipped" },
+  { value: "5", label: "Products live today" },
 ];
 
 // Design leads, frontend follows, and the backend row is here because the work
@@ -83,7 +94,7 @@ export const experience = [
     // as plain text when it isn't.
     org: "TeQ Mavens",
     role: "UI/UX Developer",
-    period: "2021 — 2025",
+    period: `${CAREER_START} — 2025`,
     url: "https://www.teqmavens.com/",
     logo: "/teqmavens-logo.png",
     note: "Product UI at a custom software studio — designing client work in Figma and building the front-ends, including BIMQuote's construction platform and the RAM Windows & Doors catalogue site.",

@@ -39,7 +39,7 @@ export default function Hero() {
                 <span>a freelance</span>
               </p>
 
-              <h1 className="display-hero mt-3 text-[2.4rem] sm:text-[3.4rem]">
+              <h1 className="display-hero mt-3">
                 <SplitText text="UI/UX" delay={90} step={11} />
                 <br />
                 <SplitText text="developer" delay={150} step={11} />

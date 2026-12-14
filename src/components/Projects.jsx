@@ -14,7 +14,7 @@ export default function Projects() {
   return (
     <section
       id="projects"
-      className="section-glow section-glow--projects px-4 pt-24"
+      className="section-glow section-glow--projects px-4"
     >
       <div className="mx-auto max-w-6xl">
         <SectionHeading
@@ -137,7 +137,7 @@ function ClientWork() {
                 />
               </span>
 
-              <span className="mt-2 block text-[12px] leading-relaxed text-ink-2">
+              <span className="mt-2 block max-w-[62ch] text-[12px] leading-relaxed text-ink-2">
                 {client.note}
               </span>
 
@@ -205,6 +205,35 @@ function ProjectCard({ project, index }) {
           <p className="mt-3 text-[13px] leading-relaxed text-ink-2">
             {project.description}
           </p>
+
+          {/* The two things an interviewer looks for and a feature list never
+              says: what the work actually was, and whether it shipped. A <dl>
+              because that is what a labelled pair is, and because the label
+              column can then be set in the metadata face without a wrapper. */}
+          {(project.role || project.shipped) && (
+            <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 border-t border-line pt-4">
+              {project.role && (
+                <>
+                  <dt className="mono text-[10px] uppercase tracking-[0.07em] text-ink-3">
+                    Role
+                  </dt>
+                  <dd className="text-[12px] leading-snug text-ink-2">
+                    {project.role}
+                  </dd>
+                </>
+              )}
+              {project.shipped && (
+                <>
+                  <dt className="mono text-[10px] uppercase tracking-[0.07em] text-ink-3">
+                    Shipped
+                  </dt>
+                  <dd className="text-[12px] leading-snug text-ink-2">
+                    {project.shipped}
+                  </dd>
+                </>
+              )}
+            </dl>
+          )}
 
           <div className="mt-4 flex flex-wrap gap-1.5">
             {project.tech.map((tech) => (

@@ -25,7 +25,7 @@ export default function Footer() {
 
   return (
     <>
-      <footer className="section-glow section-glow--footer px-4 pb-4 pt-24">
+      <footer className="section-glow section-glow--footer px-4 pb-4">
         <div className="mx-auto max-w-6xl">
           <Reveal className="bloom-corner card p-8 md:p-11">
             <div className="flex flex-col justify-between gap-8 md:flex-row md:items-center">

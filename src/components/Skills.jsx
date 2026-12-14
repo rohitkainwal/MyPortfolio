@@ -11,7 +11,7 @@ export default function Skills() {
   return (
     <section
       id="skills"
-      className="section-glow section-glow--skills px-4 pt-24"
+      className="section-glow section-glow--skills px-4"
     >
       <div className="mx-auto max-w-6xl">
         <SectionHeading

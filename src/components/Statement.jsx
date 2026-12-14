@@ -7,10 +7,10 @@ import { site } from "../data/site";
 // another card in the stack.
 export default function Statement() {
   return (
-    <section className="section-glow section-glow--statement px-4 pt-24">
+    <section className="section-glow section-glow--statement px-4">
       <div className="mx-auto max-w-6xl">
         <Reveal>
-          <p className="display rounded-card bg-accent px-8 py-12 text-xl text-accent-ink sm:text-3xl md:px-12 md:py-16 md:text-4xl">
+          <p className="display display-statement rounded-card bg-accent px-8 py-12 text-accent-ink md:px-12 md:py-16">
             {site.statement}
           </p>
         </Reveal>
