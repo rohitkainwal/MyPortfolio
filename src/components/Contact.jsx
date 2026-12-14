@@ -6,6 +6,7 @@ import {
   Loader2,
   ArrowUpRight,
   Mail,
+  Phone,
   User,
   MessageSquare,
   Send,
@@ -150,7 +151,28 @@ export default function Contact() {
                   <Mail size={17} className="shrink-0 text-accent" />
                   {site.email}
                 </p>
+
+                {/* A link, not text: on a phone this is one tap to a call, and
+                    on a desktop it still hands the number to whatever handles
+                    calls there. */}
+                <p className="text-base font-semibold tracking-tight sm:text-lg">
+                  <a
+                    href={site.phoneHref}
+                    className="foot-link inline-flex items-center gap-2.5 transition-colors hover:text-accent"
+                  >
+                    <Phone size={17} className="shrink-0 text-accent" />
+                    {site.phone}
+                  </a>
+                </p>
+
                 <div className="flex flex-wrap gap-2">
+                  <Magnetic strength={0.35}>
+                    <a href={site.phoneHref} className="btn btn-sm">
+                      <Phone size={15} />
+                      Call me
+                    </a>
+                  </Magnetic>
+
                   <Magnetic strength={0.35}>
                     <button
                       type="button"

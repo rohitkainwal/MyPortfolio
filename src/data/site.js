@@ -5,6 +5,11 @@
 // the dates underneath it can't drift apart — and the number is right next
 // January without anyone remembering to change it.
 const CAREER_START = 2021;
+// Written once, in the spaced form it is read aloud in. The tel: href just
+// closes the gaps up: a dialler wants an unbroken string, a person wants the
+// grouping. Plain split/join rather than a character class, which is one
+// backslash away from stripping the digits instead of the spaces.
+const phone = "+91 88138 67972";
 const years = String(new Date().getFullYear() - CAREER_START);
 
 export const site = {
@@ -29,6 +34,8 @@ export const site = {
   statement:
     "I help small teams turn rough ideas into interfaces people can actually use — designed in Figma, built in React.",
   email: "rohitkainwal@gmail.com",
+  phone,
+  phoneHref: `tel:${phone.split(" ").join("")}`,
   github: "https://github.com/rohitkainwal",
   linkedin: "https://www.linkedin.com/in/ajay-kumar-02a160444/",
   figma: "https://www.figma.com/@ajaydesigns",

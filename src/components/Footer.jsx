@@ -96,12 +96,23 @@ export default function Footer() {
                 </span>
               </p>
 
-              <a
-                href={`mailto:${site.email}`}
-                className="transition-colors hover:text-ink"
-              >
-                {site.email}
-              </a>
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <a
+                  href={`mailto:${site.email}`}
+                  className="transition-colors hover:text-ink"
+                >
+                  {site.email}
+                </a>
+                <span aria-hidden="true" className="text-line">
+                  ·
+                </span>
+                <a
+                  href={site.phoneHref}
+                  className="transition-colors hover:text-ink"
+                >
+                  {site.phone}
+                </a>
+              </span>
             </div>
           </Reveal>
         </div>
