@@ -5,11 +5,14 @@ import Surface from "./Surface";
 import Magnetic from "./Magnetic";
 import SplitText from "./SplitText";
 import useCountUp from "../hooks/useCountUp";
+import useLocalTime from "../hooks/useLocalTime";
 import { socials } from "../data/socials";
 import { marquee, site, stats } from "../data/site";
 
 
 export default function Hero() {
+  const now = useLocalTime(site.timeZone);
+
   return (
     <section id="home" className="px-4 pt-28 md:pt-32">
       <div className="mx-auto max-w-6xl">
@@ -75,13 +78,23 @@ export default function Hero() {
                 {site.shortRole}
               </span>
 
-              {/* Where I'm based */}
+              {/* Where I'm based, and what time it is there. The clock is the
+                  one thing on this card that a client actually needs: it says
+                  whether I am awake when they are. */}
               <div className="relative my-5 flex-1 overflow-hidden rounded-2xl border border-line bg-card-2">
                 <MapMark className="map-fade h-full min-h-24 w-full" />
-                <p className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 p-3 text-[11px] text-ink-2">
-                  <MapPin size={12} />
-                  {site.location}
-                </p>
+
+                <span className="map-coords mono">{site.coords}</span>
+
+                <div className="map-bar">
+                  <p className="flex items-center gap-1.5">
+                    <MapPin size={12} />
+                    {site.location}
+                  </p>
+                  <p className="mono" title={`Local time in ${site.location}`}>
+                    {now} {site.timeZoneLabel}
+                  </p>
+                </div>
               </div>
 
               <p className="text-[12px] text-ink-2">
@@ -231,6 +244,9 @@ function Photo() {
         onError={() => setFailed(true)}
         className="float-soft h-full w-full object-cover"
       />
+      {/* Four corner marks, drawn in one element out of eight gradients. They
+          widen on hover alongside the photo coming back to full colour. */}
+      <span aria-hidden="true" className="photo-marks" />
     </Surface>
   );
 }

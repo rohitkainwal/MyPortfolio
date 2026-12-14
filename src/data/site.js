@@ -14,6 +14,12 @@ export const site = {
   role: "UI/UX Developer",
   shortRole: "UI/UX", // used in the small hero badge
   location: "Karnal, Haryana",
+  // Read by the clock on the hero's map card. The label is spelt out rather
+  // than derived from the zone because "Asia/Kolkata" is not what anyone calls
+  // the time here.
+  timeZone: "Asia/Kolkata",
+  timeZoneLabel: "IST",
+  coords: "29.69° N, 76.99° E",
   photo: "/profile.webp",
   years,
   intro:

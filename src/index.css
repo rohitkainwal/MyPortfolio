@@ -688,12 +688,68 @@ p {
   filter: grayscale(0);
   transform: scale(1.12);
 }
+/* A wash of the page accent over the photo at rest, clearing as it is hovered
+   alongside the grayscale. soft-light rather than a flat overlay: it tints the
+   midtones and leaves the face's own contrast alone. Positioned with a z-index
+   because a ::before otherwise paints under the img, which is a real child. */
+.photo-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--accent) 55%, transparent),
+    transparent 58%
+  );
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  transition: opacity 0.7s var(--ease);
+}
+.photo-frame:hover::before {
+  opacity: 0;
+}
+
+/* Viewfinder corners: one element, eight gradients — four pairs of a short bar
+   and a tall one, each pinned to a corner. They step outward on hover, which
+   reads as the frame opening up rather than as another thing moving. */
+.photo-marks {
+  --mark: color-mix(in srgb, var(--accent) 65%, transparent);
+  --len: 13px;
+  --w: 1.5px;
+  position: absolute;
+  inset: 12px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.55;
+  background-repeat: no-repeat;
+  background-image: linear-gradient(var(--mark), var(--mark)),
+    linear-gradient(var(--mark), var(--mark)),
+    linear-gradient(var(--mark), var(--mark)),
+    linear-gradient(var(--mark), var(--mark)),
+    linear-gradient(var(--mark), var(--mark)),
+    linear-gradient(var(--mark), var(--mark)),
+    linear-gradient(var(--mark), var(--mark)),
+    linear-gradient(var(--mark), var(--mark));
+  background-size: var(--len) var(--w), var(--w) var(--len), var(--len) var(--w),
+    var(--w) var(--len), var(--len) var(--w), var(--w) var(--len),
+    var(--len) var(--w), var(--w) var(--len);
+  background-position: left top, left top, right top, right top, left bottom,
+    left bottom, right bottom, right bottom;
+  transition: opacity 0.6s var(--ease), inset 0.6s var(--ease);
+}
+.photo-frame:hover .photo-marks {
+  inset: 8px;
+  opacity: 1;
+}
+
 /* Light scrim at the very bottom edge only, so the photo settles into the
    card without washing out. */
 .photo-frame::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 1;
   background: linear-gradient(
     to top,
     color-mix(in srgb, var(--card) 55%, transparent) 0%,
@@ -706,6 +762,78 @@ p {
 .map-fade {
   mask-image: radial-gradient(ellipse 85% 85% at 50% 45%, #000 45%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 85% 85% at 50% 45%, #000 45%, transparent 100%);
+}
+
+/* The ping the marker sits in. Two rings on the same 3.2s cycle, the second
+   half a cycle behind, so there is always one on its way out. */
+@keyframes map-ping {
+  0% {
+    transform: scale(0.2);
+    opacity: 0.5;
+  }
+  70% {
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
+.map-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: map-ping 3.2s var(--ease) infinite;
+}
+.map-ping--late {
+  animation-delay: 1.6s;
+}
+
+/* Coordinates, bottom bar: both sit over a map that is beige in one theme and
+   near-black in the other, so each carries its own ground rather than trusting
+   the pixels underneath. */
+.map-coords {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  backdrop-filter: blur(6px);
+  font-size: 8.5px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+.map-bar {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 22px 10px 8px;
+  font-size: 10px;
+  color: var(--ink-2);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--card) 94%, transparent),
+    transparent
+  );
+}
+/* This card is the narrowest thing in the bento — around 180px of usable width
+   on a desktop layout. Both labels hold one line each or the place name breaks
+   after "Karnal," and the clock after its digits, which is what two lines of
+   wrapped metadata over a 140px map looks like: a mistake. */
+.map-bar > * {
+  white-space: nowrap;
+}
+/* Tabular, or the clock shifts the location text sideways every minute. */
+.map-bar .mono {
+  font-size: 9px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Solid pill button */

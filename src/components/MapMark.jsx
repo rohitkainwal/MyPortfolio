@@ -59,6 +59,29 @@ export default function MapMark({ className = "" }) {
 
       {/* marker */}
       <g transform="translate(100 40)">
+        {/* The ping a map makes when it finds you — two rings a beat apart,
+            centred on the marker's own shadow so they read as coming from the
+            ground rather than from the pin head. Scaled rather than animating
+            r, which is a CSS property on SVG geometry that not every engine
+            animates; transform-box: fill-box puts the origin on each circle. */}
+        <circle
+          className="map-ping"
+          cx="0"
+          cy="44"
+          r="9"
+          fill="none"
+          stroke="var(--map-pin)"
+          strokeWidth="2"
+        />
+        <circle
+          className="map-ping map-ping--late"
+          cx="0"
+          cy="44"
+          r="9"
+          fill="none"
+          stroke="var(--map-pin)"
+          strokeWidth="2"
+        />
         <ellipse cx="0" cy="44" rx="7" ry="2.6" fill="rgb(0 0 0 / 0.18)" />
         <path
           d="M0 0c-7.7 0-14 6.3-14 14 0 10.5 14 29 14 29s14-18.5 14-29c0-7.7-6.3-14-14-14z"
