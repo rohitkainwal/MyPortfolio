@@ -98,7 +98,7 @@
      Each step is now clear of the one behind it: page l5, card l15, card-2
      l18, which lands around five points of lightness between the page and a
      card after the wash. */
-  --bg: #0a0d0d;
+  --bg: #000000;
   --card: #212827;
   --card-2: #2a3231;
   --line: rgb(255 255 255 / 0.11);
@@ -180,6 +180,11 @@ body {
   /* Only the flat colour eases on a theme switch. Transitioning the shorthand
      would animate the gradient too, which repaints the full document height. */
   transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+/* Dark mode sits on plain black: no teal-to-purple wash down the page. */
+[data-theme="dark"] body {
+  background-image: none;
 }
 
 ::selection {
