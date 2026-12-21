@@ -19,6 +19,7 @@ import { projectBySlug, projects } from "../data/Projects";
 import { brands } from "../data/brands";
 import { site } from "../data/site";
 import { fadeUp, staggerGroup } from "../lib/motion";
+import useSeo from "../hooks/useSeo";
 
 // One page per project, at /work/<slug>. Everything on it comes from
 // data/Projects.js; a project with a `story` gets the longer write-up, one
@@ -35,17 +36,20 @@ export default function CaseStudy({ slug }) {
   const project = projectBySlug(slug);
   const headingRef = useRef(null);
 
+  // Its own title, description and address in search results.
+  useSeo({
+    title: project && `${project.title} — UI/UX case study | ${site.name}`,
+    description:
+      project && (project.story?.summary || `${project.tagline}. ${project.description}`),
+    path: project && `/work/${project.slug}`,
+  });
+
   useEffect(() => {
     if (!project) return;
-    const previous = document.title;
-    document.title = `${project.title} case study | ${site.name}`;
     // After a navigation, start keyboard and screen reader users at the top
     // of the new page rather than on a link that no longer exists. Not on a
     // fresh load, where the browser already starts at the top.
     if (arrived) headingRef.current?.focus({ preventScroll: true });
-    return () => {
-      document.title = previous;
-    };
   }, [project, arrived]);
 
   if (!project) return <Missing />;
@@ -362,6 +366,8 @@ function WipeImage({ src, alt, bare = false }) {
 }
 
 function Missing() {
+  useSeo({ title: `Project not found | ${site.name}`, noindex: true });
+
   return (
     <main id="main" className="grid min-h-[70vh] place-items-center px-4">
       <div className="card max-w-md p-10 text-center">

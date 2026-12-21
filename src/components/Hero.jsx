@@ -53,10 +53,14 @@ export default function Hero() {
                 </span>
               </p>
 
+              {/* The name rides in the heading as hidden text: it is the
+                  phrase people search for, and it is on screen just above
+                  in the greeting line. */}
               <h1 className="display-hero mt-3">
+                <span className="sr-only">{site.name}, </span>
                 <span className="intro-line">
                   <span style={{ "--i": 2 }}>UI/UX</span>
-                </span>
+                </span>{" "}
                 <span className="intro-line">
                   <span style={{ "--i": 3 }}>developer</span>
                 </span>

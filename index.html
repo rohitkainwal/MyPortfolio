@@ -6,12 +6,14 @@
          bar; the fixed bars pad themselves back out with env(safe-area-*). -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-    <title>Ajay Kumar — UI/UX Developer</title>
-    <meta
-      name="description"
-      content="Portfolio of Ajay Kumar — UI/UX developer. Interfaces designed in Figma and built in React, from wireframe through to production."
-    />
+    <!-- Search. The %SITE_...% values come from src/data/seo.js (filled in
+         by the seo plugin in vite.config.js). Case study pages replace the
+         title, description and canonical link with their own (useSeo). -->
+    <title>%SITE_TITLE%</title>
+    <meta name="description" content="%SITE_DESCRIPTION%" />
     <meta name="author" content="Ajay Kumar" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="%SITE_URL%/" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
@@ -26,13 +28,76 @@
     <meta name="apple-mobile-web-app-title" content="Ajay Kumar" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
+    <!-- Link previews (WhatsApp, LinkedIn, X, Slack...). The image is
+         1200x630 and the address absolute, as the scrapers require. -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Ajay Kumar — UI/UX Developer" />
-    <meta
-      property="og:description"
-      content="UI/UX developer. Interfaces designed in Figma, built in React."
-    />
+    <meta property="og:site_name" content="Ajay Kumar" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:title" content="%SITE_TITLE%" />
+    <meta property="og:description" content="%SITE_DESCRIPTION%" />
+    <meta property="og:image" content="%SITE_URL%/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ajay Kumar — UI/UX designer and React developer" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="%SITE_TITLE%" />
+    <meta name="twitter:description" content="%SITE_DESCRIPTION%" />
+    <meta name="twitter:image" content="%SITE_URL%/og-image.png" />
+
+    <!-- Structured data: tells Google this page is about a person, what they
+         do, where, and which profiles are theirs, so it can show them as an
+         entity rather than just a link. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "%SITE_URL%/#website",
+            "url": "%SITE_URL%/",
+            "name": "Ajay Kumar",
+            "description": "%SITE_DESCRIPTION%",
+            "inLanguage": "en",
+            "publisher": { "@id": "%SITE_URL%/#person" }
+          },
+          {
+            "@type": "Person",
+            "@id": "%SITE_URL%/#person",
+            "name": "Ajay Kumar",
+            "url": "%SITE_URL%/",
+            "image": "%SITE_URL%/profile.webp",
+            "jobTitle": "UI/UX Designer & React Developer",
+            "description": "Freelance UI/UX designer and React developer: interfaces designed in Figma and built in React.",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Karnal",
+              "addressRegion": "Haryana",
+              "addressCountry": "IN"
+            },
+            "knowsAbout": [
+              "UI/UX design",
+              "Figma",
+              "Wireframing",
+              "Prototyping",
+              "Design systems",
+              "React",
+              "JavaScript",
+              "Tailwind CSS",
+              "Node.js",
+              "Express",
+              "MongoDB"
+            ],
+            "sameAs": [
+              "https://github.com/rohitkainwal",
+              "https://www.linkedin.com/in/ajay-kumar-02a160444/",
+              "https://www.figma.com/@ajaydesigns",
+              "https://dribbble.com/rkainwal123"
+            ]
+          }
+        ]
+      }
+    </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -79,6 +144,29 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- For anything that reads the page without running its script. -->
+    <noscript>
+      <main style="max-width:40rem;margin:4rem auto;padding:0 1rem;font-family:system-ui,sans-serif;line-height:1.6">
+        <h1>Ajay Kumar — UI/UX Designer &amp; React Developer</h1>
+        <p>
+          Freelance UI/UX designer and React developer in Karnal, India. I
+          design interfaces in Figma and build them as responsive, accessible
+          React front-ends, with Node.js, Express and MongoDB behind them when
+          a project needs one.
+        </p>
+        <h2>Selected work</h2>
+        <ul>
+          <li><a href="/work/nomadgo">NomadGo</a> — India's travel booking platform</li>
+          <li><a href="/work/writehub">WriteHub</a> — blog platform, designed and built</li>
+          <li><a href="/work/natures-cart">Nature's Cart</a> — grocery delivery storefront</li>
+        </ul>
+        <p>
+          Contact: <a href="mailto:rohitkainwal@gmail.com">rohitkainwal@gmail.com</a>
+          · <a href="https://www.linkedin.com/in/ajay-kumar-02a160444/">LinkedIn</a>
+          · <a href="https://github.com/rohitkainwal">GitHub</a>
+        </p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
