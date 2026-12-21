@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import afterLoad from "../lib/afterLoad";
 
 // Ambient depth field: points scattered through a 3D box, perspective-projected
 // onto a canvas. The field yaws and pitches towards the pointer and drifts as
@@ -12,6 +13,8 @@ const NEAR = 260;
 const DEPTH = 1500;
 const CENTRE_Z = NEAR + DEPTH / 2;
 const LINK_DISTANCE = 116;
+const LINK_DISTANCE_SQ = LINK_DISTANCE * LINK_DISTANCE;
+const LINK_LEVELS = 8;
 
 function readInk() {
   const raw = getComputedStyle(document.documentElement)
@@ -36,6 +39,9 @@ export default function Backdrop() {
     let ink = readInk();
     let raf = 0;
     let running = true;
+
+    // Link index pairs, bucketed by opacity step; reused every frame.
+    const links = Array.from({ length: LINK_LEVELS }, () => []);
 
     const target = { x: 0, y: 0 }; // pointer, -1..1
     const view = { x: 0, y: 0 }; // eased towards target
@@ -116,24 +122,43 @@ export default function Backdrop() {
         screen.push(project(p, spread, cx, cy, yaw, pitch));
       }
 
-      // Links first, so the dots sit on top of them.
+      // Links first, so the dots sit on top of them. Each link's opacity is
+      // rounded to one of LINK_LEVELS steps and every link at a step goes into
+      // one path, so a frame is a handful of stroke() calls rather than one per
+      // link. The steps are under 0.02 apart, which the eye can't separate on
+      // lines this faint, and on a slow phone it is the difference between a
+      // frame that fits and one that stalls the page.
       ctx.lineWidth = 1;
+      for (const level of links) level.length = 0;
       for (let i = 0; i < screen.length; i++) {
         for (let j = i + 1; j < screen.length; j++) {
           const dx = screen[i].sx - screen[j].sx;
           const dy = screen[i].sy - screen[j].sy;
-          const dist = Math.hypot(dx, dy);
-          if (dist > LINK_DISTANCE) continue;
+          const d2 = dx * dx + dy * dy;
+          if (d2 > LINK_DISTANCE_SQ) continue;
 
           const near = 1 - (screen[i].depth + screen[j].depth) / 2;
-          const alpha = (1 - dist / LINK_DISTANCE) * near * 0.14;
-          ctx.strokeStyle = `rgba(${ink[0]},${ink[1]},${ink[2]},${alpha})`;
-          ctx.beginPath();
-          ctx.moveTo(screen[i].sx, screen[i].sy);
-          ctx.lineTo(screen[j].sx, screen[j].sy);
-          ctx.stroke();
+          const strength = (1 - Math.sqrt(d2) / LINK_DISTANCE) * near;
+          const level = Math.min(
+            LINK_LEVELS - 1,
+            Math.floor(strength * LINK_LEVELS)
+          );
+          if (level >= 0) links[level].push(i, j);
         }
       }
+      links.forEach((pairs, level) => {
+        if (!pairs.length) return;
+        const alpha = ((level + 0.5) / LINK_LEVELS) * 0.14;
+        ctx.strokeStyle = `rgba(${ink[0]},${ink[1]},${ink[2]},${alpha})`;
+        ctx.beginPath();
+        for (let k = 0; k < pairs.length; k += 2) {
+          const a = screen[pairs[k]];
+          const b = screen[pairs[k + 1]];
+          ctx.moveTo(a.sx, a.sy);
+          ctx.lineTo(b.sx, b.sy);
+        }
+        ctx.stroke();
+      });
 
       for (const s of screen) {
         const r = Math.max(s.scale * 1.5, 0.4);
@@ -184,7 +209,14 @@ export default function Backdrop() {
 
     resize();
     onScroll();
-    start();
+    // Nothing is drawn until the page has loaded. A single frame of this
+    // field (every pair of points tested for a link) costs hundreds of
+    // milliseconds on a slow phone, which is not worth spending ahead of the
+    // first paint on a background.
+    let disposed = false;
+    afterLoad().then(() => {
+      if (!disposed) start();
+    });
 
     const onResize = () => {
       resize();
@@ -199,6 +231,7 @@ export default function Backdrop() {
 
     return () => {
       running = false;
+      disposed = true;
       cancelAnimationFrame(raf);
       themeWatcher.disconnect();
       window.removeEventListener("resize", onResize);

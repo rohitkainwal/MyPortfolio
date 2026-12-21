@@ -2,6 +2,8 @@ import { ArrowUpRight } from "lucide-react";
 import Reveal from "./Reveal";
 import Surface from "./Surface";
 import Magnetic from "./Magnetic";
+import MaskLines from "./MaskLines";
+import TimelineRail from "./TimelineRail";
 import { experience } from "../data/site";
 
 export default function About() {
@@ -16,18 +18,17 @@ export default function About() {
           <Reveal>
             <Surface className="bloom-corner card flex h-full flex-col justify-between gap-10 p-8 md:p-11">
               <div>
-                <span className="chip">About me</span>
+                <span className="chip">
+                  <span className="chip-dot" />
+                  About me
+                </span>
                 <h2 className="display mt-5 text-2xl sm:text-3xl">
-                  Where I&apos;ve
-                  <br />
-                  worked.
+                  <MaskLines lines={["Where I’ve", "worked."]} />
                 </h2>
                 <p className="mt-6 max-w-md text-[13px] leading-relaxed text-ink-2">
-                  I&apos;ve designed and built interfaces since 2021 — client
-                  products at a software studio, freelance since. Doing both
-                  means the layout and the component API get decided in the same
-                  pass: clear hierarchy, reusable components, and designs that
-                  survive real content.
+                  Designing and building interfaces since 2021 — first at a
+                  software studio, now freelance. Doing both means the design
+                  and the code get decided together.
                 </p>
               </div>
 
@@ -45,12 +46,12 @@ export default function About() {
           {/* Experience, as a timeline — the rail and nodes live in CSS, see
               .timeline. The open-ended role is found from the data rather than
               flagged in it, so nothing has to be edited when this one ends. */}
-          <div className="timeline grid gap-4">
+          <TimelineRail className="timeline grid gap-4">
             {experience.map((job, i) => {
               const current = job.period.includes("Present");
 
               return (
-                <Reveal key={job.period} delay={i * 100}>
+                <Reveal key={job.period} index={i}>
                   <div className="tl-row h-full">
                     <span
                       aria-hidden="true"
@@ -108,7 +109,7 @@ export default function About() {
                 </Reveal>
               );
             })}
-          </div>
+          </TimelineRail>
         </div>
       </div>
     </section>

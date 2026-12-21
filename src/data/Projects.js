@@ -1,13 +1,28 @@
 // Add a project by pushing another object here.
 // `role` and `shipped` render as the labelled pair under the description —
 // what the work was, and what came out of it. Drop either and that row goes.
-// Leave `live`, `figma` or `image` as "" (or drop the key) and that bit just
-// won't render.
+// Leave `live` or `figma` as "" (or drop the key) and that bit just won't
+// render.
+//
+// `slug` is the case study's address: /work/<slug>. Every project gets a page,
+// built from the fields below.
+//
+// `images` are screenshots, 16:9-ish, all the same shape. The first is the
+// cover. With two or more, the card crossfades through them while it is on
+// screen and the case study shows the rest further down. Leave it [] and the
+// card shows a placeholder.
+//
+// `story` is optional, the longer write-up on the case study page: a summary,
+// the problem, and the decisions that shaped the product. Only add what is
+// true; a project without one gets a shorter page, not a padded one.
 // `brand` is optional: name a palette in data/brands.js and the card picks up
 // that product's own colours behind its content.
+//
+// `kind` is the filter tab a project sits under (see `filters` below).
 
 export const projects = [
   {
+    slug: "nomadgo",
     title: "NomadGo",
     year: "2026",
     tagline: "India's travel booking platform",
@@ -18,11 +33,40 @@ export const projects = [
     shipped: "Live at nomadgo.in",
     github: "https://github.com/rohitkainwal/nomadgo",
     live: "https://nomadgo.in",
-    image: "/nomadgo.webp",
+    images: ["/nomadgo.webp"],
     brand: "nomadgo",
+    kind: "fullstack",
     featured: true,
+    story: {
+      summary:
+        "A travel super-app for Rajasthan, Uttarakhand and Himachal that puts cabs, hotels, packages and an AI trip planner in one booking flow.",
+      problem:
+        "Planning a trip to Rajasthan, Uttarakhand or Himachal means booking the cab, the hotel and the itinerary on different sites, then matching dates, pickups and prices by hand. On hill routes, where road times are hard to judge, that gap is where trips go wrong.",
+      question:
+        "How might we let someone plan and book a whole regional trip in one place, without needing to know the terrain?",
+      decisions: [
+        {
+          title: "One search for cabs, hotels and packages",
+          why: "A trip is one plan to the traveller, so the home screen starts from where and when and fans out from there.",
+          tradeoff:
+            "A more complex search and backend than three separate booking pages.",
+        },
+        {
+          title: "Elio, the AI planner, beside the flow, not in front of it",
+          why: "Confident bookers can go straight to booking; unsure ones get help one tap away.",
+          tradeoff:
+            "Fewer people discover the assistant than if the app opened on a chat.",
+        },
+        {
+          title: "Mobile first, one thumb per step",
+          why: "Most trip planning happens on a phone, often on the move.",
+          tradeoff: "Side-by-side comparison on desktop needed extra work later.",
+        },
+      ],
+    },
   },
   {
+    slug: "writehub",
     title: "WriteHub",
     year: "2026",
     tagline: "Blog platform, designed & built",
@@ -33,10 +77,12 @@ export const projects = [
     shipped: "Live at rorprojects.site",
     github: "https://github.com/rohitkainwal/Blog-app",
     live: "https://www.rorprojects.site/",
-    image: "/writehub.webp",
+    images: ["/writehub.webp"],
     brand: "writehub",
+    kind: "fullstack",
   },
   {
+    slug: "natures-cart",
     title: "Nature's Cart",
     year: "2024",
     tagline: "Grocery delivery storefront",
@@ -48,14 +94,26 @@ export const projects = [
     github: "https://github.com/rohitkainwal/e-commerce",
     live: "https://e-commerce-mocha-omega-23.vercel.app/",
     figma: "https://www.figma.com/proto/0RGpD7q0CSo2jmFTjNaGix/E-commerce?page-id=0%3A1&node-id=33-2183&viewport=-41020%2C-2200%2C0.5&t=j9oAgEE8DUINpKYh-1&scaling=min-zoom&content-scaling=fixed",
-    image: "/naturescart.png",
+    images: ["/naturescart.webp"],
     brand: "naturescart",
+    kind: "design",
   },
 ];
 
 // Sites built for other companies. Short entries, not cards: the work shipped
 // under someone else's brand, so each row names the product, says what it does
 // in a line and links out — no screenshot, no write-up to speak for it.
+// The tabs over the Work grid. "clients" shows only the client list; "all"
+// shows the projects and the client list.
+export const filters = [
+  { id: "all", label: "All" },
+  { id: "fullstack", label: "Full-stack" },
+  { id: "design", label: "Design & UI" },
+  { id: "clients", label: "Client work" },
+];
+
+export const projectBySlug = (slug) => projects.find((p) => p.slug === slug);
+
 export const clients = [
   {
     name: "BIMQuote",

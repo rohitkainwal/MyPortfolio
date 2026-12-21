@@ -8,6 +8,7 @@ import { site } from "../data/site";
 
 const links = [
   { label: "Work", id: "projects" },
+  { label: "Process", id: "process" },
   { label: "Skills", id: "skills" },
   { label: "About", id: "about" },
   { label: "Contact", id: "contact" },
@@ -90,7 +91,7 @@ export default function Navbar() {
     <>
       <ScrollProgress />
 
-      <header className="fixed top-4 inset-x-0 z-50 px-4">
+      <header className="app-header fixed top-4 inset-x-0 z-50 px-4">
         <nav
           className={`card glass nav-tint mx-auto max-w-5xl px-3 py-2.5 transition-all duration-500 ${
             scrolled ? "max-w-4xl is-lifted" : ""
@@ -113,8 +114,9 @@ export default function Navbar() {
                   key={link.id}
                   data-id={link.id}
                   href={`#${link.id}`}
-                  className={`rounded-full px-4 py-2 text-[13px] transition-colors ${
-                    active === link.id ? "text-ink" : "text-ink-2 hover:text-ink"
+                  aria-current={active === link.id ? "true" : undefined}
+                  className={`nav-tab px-4 py-2 text-[13px] ${
+                    active === link.id ? "is-active" : ""
                   }`}
                 >
                   {link.label}
@@ -159,7 +161,9 @@ export default function Navbar() {
                 onClick={() => setOpen(!open)}
                 aria-label={open ? "Close menu" : "Open menu"}
                 aria-expanded={open}
-                className="rounded-full p-2.5 text-ink-2 transition-colors hover:bg-card-2 hover:text-ink md:hidden"
+                // Phones have the tab bar instead (<TabBar />), so the menu
+                // is only for the 640-767px band in between.
+                className="hidden rounded-full p-2.5 text-ink-2 transition-colors hover:bg-card-2 hover:text-ink sm:block md:hidden"
               >
                 {open ? <X size={19} /> : <Menu size={19} />}
               </button>
@@ -173,8 +177,11 @@ export default function Navbar() {
                   key={link.id}
                   href={`#${link.id}`}
                   onClick={() => setOpen(false)}
-                  style={{ "--d": `${i * 60}ms` }}
-                  className="menu-item flex items-center justify-between rounded-2xl px-4 py-3 text-ink-2 transition-colors hover:bg-card-2 hover:text-ink"
+                  style={{ "--i": i }}
+                  aria-current={active === link.id ? "true" : undefined}
+                  className={`menu-item flex items-center justify-between rounded-2xl px-4 py-3 text-ink-2 transition-colors hover:bg-card-2 hover:text-ink ${
+                    active === link.id ? "is-active" : ""
+                  }`}
                 >
                   {link.label}
                   <ArrowUpRight size={16} />
@@ -186,7 +193,7 @@ export default function Navbar() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setOpen(false)}
-                style={{ "--d": `${links.length * 60}ms` }}
+                style={{ "--i": links.length }}
                 className="menu-item flex items-center justify-between rounded-2xl px-4 py-3 text-ink-2 transition-colors hover:bg-card-2 hover:text-ink"
               >
                 <span className="flex items-center gap-2.5">
@@ -194,6 +201,17 @@ export default function Navbar() {
                   Figma
                 </span>
                 <ArrowUpRight size={16} />
+              </a>
+
+              {/* The one call to action, at the end of the menu where the
+                  thumb already is. */}
+              <a
+                href="#contact"
+                onClick={() => setOpen(false)}
+                style={{ "--i": links.length + 1 }}
+                className="menu-item btn mt-2 w-full"
+              >
+                Book a call
               </a>
             </div>
           )}

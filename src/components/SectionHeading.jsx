@@ -1,5 +1,6 @@
 import Reveal from "./Reveal";
 import Surface from "./Surface";
+import MaskLines from "./MaskLines";
 
 export default function SectionHeading({ eyebrow, title, subtitle }) {
   return (
@@ -19,7 +20,7 @@ export default function SectionHeading({ eyebrow, title, subtitle }) {
         </div>
 
         <h2 className="display display-section mt-5">
-          {title}
+          <MaskLines lines={[title]} />
         </h2>
         {subtitle && (
           <p className="mt-4 max-w-lg text-[13px] leading-relaxed text-ink-2">

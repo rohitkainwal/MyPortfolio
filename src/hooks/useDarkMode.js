@@ -17,6 +17,10 @@ export default function useDarkMode() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem(KEY, theme);
+    // The phone's status / browser bar matches the page (index.html).
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", theme === "dark" ? "#0b0b0c" : "#f5f3ef");
   }, [theme]);
 
   const toggle = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
