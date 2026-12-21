@@ -17,6 +17,7 @@ import {
 import Reveal from "./Reveal";
 import Surface from "./Surface";
 import Magnetic from "./Magnetic";
+import MaskLines from "./MaskLines";
 import FigmaLogo from "./FigmaLogo";
 import { site } from "../data/site";
 
@@ -31,7 +32,15 @@ const CHANNELS = [
   { key: "dribbble", label: "Dribbble", color: "#EA4C89" },
 ];
 
-const EMPTY = { name: "", email: "", message: "" };
+const EMPTY = { topic: "New project", name: "", email: "", message: "" };
+// What the message is about: one tap instead of a sentence of preamble. It
+// goes in the subject line, and changes the prompt in the message field.
+const TOPICS = {
+  "New project": "Tell me about your project…",
+  "Full-time role": "Tell me about the role and the team…",
+  "Freelance help": "What do you need a hand with?",
+  "Just saying hi": "Go ahead…",
+};
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // Named so the counter under the message field and the rule that rejects it
 // can never disagree about what "long enough" means.
@@ -90,7 +99,7 @@ export default function Contact() {
     // Without an endpoint configured, hand off to the visitor's mail app so
     // the form still does something.
     if (!site.contactEndpoint) {
-      const subject = encodeURIComponent(`Portfolio enquiry from ${form.name}`);
+      const subject = encodeURIComponent(`${form.topic} — from ${form.name}`);
       const body = encodeURIComponent(
         `${form.message}\n\n— ${form.name} (${form.email})`
       );
@@ -109,7 +118,7 @@ export default function Contact() {
       if (!res.ok) throw new Error("Request failed");
 
       toast.success("Message sent — I'll reply soon!");
-      setForm(EMPTY);
+      setForm({ ...EMPTY, topic: form.topic });
       setErrors({});
       // Confirms in place as well as in the toast, which is gone in seconds
       // and easy to miss if the pointer is still on the button.
@@ -132,12 +141,15 @@ export default function Contact() {
           {/* Left */}
           <Reveal>
             <Surface className="bloom-corner card flex h-full flex-col justify-between gap-10 p-8 md:p-11">
+              {/* Slow drifting wash behind the card's content (index.css). */}
+              <span aria-hidden="true" className="contact-aura" />
               <div>
-                <span className="chip">Contact</span>
+                <span className="chip">
+                  <span className="chip-dot" />
+                  Contact
+                </span>
                 <h2 className="display mt-5 text-2xl sm:text-3xl">
-                  Let&apos;s talk
-                  <br />
-                  about the work.
+                  <MaskLines lines={["Let’s talk", "about the work."]} />
                 </h2>
                 <p className="mt-6 max-w-md text-[13px] leading-relaxed text-ink-2">
                   A project, a role, or a question about something on this page
@@ -215,7 +227,7 @@ export default function Contact() {
           </Reveal>
 
           {/* Form */}
-          <Reveal delay={100}>
+          <Reveal index={1}>
             <form
               onSubmit={handleSubmit}
               noValidate
@@ -228,6 +240,25 @@ export default function Contact() {
                   All fields required
                 </span>
               </div>
+
+              <fieldset className="mb-6">
+                <legend className="mb-2.5 text-[12px] text-ink-2">
+                  What&apos;s it about?
+                </legend>
+                <div className="flex flex-wrap gap-2">
+                  {Object.keys(TOPICS).map((topic) => (
+                    <button
+                      key={topic}
+                      type="button"
+                      aria-pressed={form.topic === topic}
+                      onClick={() => setForm({ ...form, topic })}
+                      className="topic"
+                    >
+                      {topic}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
 
               <div className="space-y-5">
                 <Field
@@ -261,7 +292,7 @@ export default function Contact() {
                   onChange={handleChange}
                   onBlur={handleBlur}
                   error={errors.message}
-                  placeholder="Tell me about your project…"
+                  placeholder={TOPICS[form.topic]}
                   hint={`${form.message.trim().length}/${MIN_MESSAGE}`}
                   hintDone={form.message.trim().length >= MIN_MESSAGE}
                 />
@@ -346,7 +377,7 @@ function Field({ label, name, textarea, error, icon, hint, hintDone, ...props })
           {hint && (
             <span
               className={`mono shrink-0 text-[11px] ${
-                hintDone ? "text-accent" : "text-ink-3"
+                hintDone ? "text-tint-ink" : "text-ink-3"
               }`}
             >
               {hint}

@@ -3,11 +3,11 @@ import { ArrowDown, MapPin } from "lucide-react";
 import MapMark from "./MapMark";
 import Surface from "./Surface";
 import Magnetic from "./Magnetic";
-import SplitText from "./SplitText";
 import useCountUp from "../hooks/useCountUp";
 import useLocalTime from "../hooks/useLocalTime";
+import { markIntroPlayed } from "../lib/session";
 import { socials } from "../data/socials";
-import { marquee, site, stats } from "../data/site";
+import { site, stats } from "../data/site";
 
 
 export default function Hero() {
@@ -19,11 +19,11 @@ export default function Hero() {
         <div className="grid gap-4 lg:grid-cols-12">
           {/* Intro */}
           <Surface
-            style={{ "--d": "0ms" }}
+            style={{ "--i": 0 }}
             className="card glass-editor rise flex min-w-0 flex-col justify-between gap-10 p-8 md:p-11 lg:col-span-7"
           >
             <div>
-              <span className="chip">
+              <span className="chip intro-in" style={{ "--i": 0 }}>
                 <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-current" />
                 Available for work
               </span>
@@ -32,31 +32,56 @@ export default function Hero() {
                   UI/UX developer". The name is the one word in the line that
                   should land, so it takes --ink and the weight while the rest
                   sits back at --ink-3. */}
-              <p className="mt-6 flex flex-wrap items-center gap-x-1.5 text-[13px] text-ink-3">
-                <span aria-hidden="true" className="wave">
-                  👋
+              {/* The intro, line by line: each line rises out of a mask (see
+                  .intro-line in index.css). CSS rather than Motion so it
+                  starts on the first frame instead of waiting for the
+                  animation chunk, and so it still plays if script fails. */}
+              <p className="intro-line mt-6 text-[13px] text-ink-3">
+                {/* The flex row sits inside the masked span, not on it:
+                    .intro-line > span sets display:block, and index.css is
+                    unlayered, so it would win over Tailwind's flex. */}
+                <span style={{ "--i": 1 }}>
+                  <span className="flex flex-wrap items-center gap-x-1.5">
+                    <span aria-hidden="true" className="wave">
+                      👋
+                    </span>
+                    <span>Hi, I&apos;m</span>
+                    <span className="font-semibold text-ink">{site.name}</span>
+                    <span aria-hidden="true">—</span>
+                    <span>a freelance</span>
+                  </span>
                 </span>
-                <span>Hi, I&apos;m</span>
-                <span className="font-semibold text-ink">{site.name}</span>
-                <span aria-hidden="true">—</span>
-                <span>a freelance</span>
               </p>
 
               <h1 className="display-hero mt-3">
-                <SplitText text="UI/UX" delay={90} step={11} />
-                <br />
-                <SplitText text="developer" delay={150} step={11} />
+                <span className="intro-line">
+                  <span style={{ "--i": 2 }}>UI/UX</span>
+                </span>
+                <span className="intro-line">
+                  <span style={{ "--i": 3 }}>developer</span>
+                </span>
               </h1>
 
+              {/* No entrance of its own: this paragraph is the page's
+                  largest text block, so the moment it first shows is the LCP
+                  time. It arrives with its card. */}
               <p className="mt-6 max-w-md text-[13px] leading-relaxed text-ink-2">
                 {site.intro}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            {/* The last thing in the intro, so its animationend is the one
+                that marks the intro as played for this session. */}
+            <div
+              className="intro-in flex flex-wrap items-center gap-3"
+              style={{ "--i": 5 }}
+              onAnimationEnd={(e) => {
+                if (e.target === e.currentTarget) markIntroPlayed();
+              }}
+            >
               <Magnetic>
                 <a href="#contact" className="btn">
-                  Contact me
+                  Book a call
                 </a>
               </Magnetic>
               <Magnetic>
@@ -70,7 +95,8 @@ export default function Hero() {
           {/* Side bento */}
           <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:col-span-5">
             <Surface
-              style={{ "--d": "70ms" }}
+              tilt
+              style={{ "--i": 1 }}
               className="card rise flex flex-col p-6"
             >
               <p className="text-[15px] font-semibold">{site.name}</p>
@@ -105,7 +131,8 @@ export default function Hero() {
             <Photo />
 
             <Surface
-              style={{ "--d": "170ms" }}
+              tilt
+              style={{ "--i": 3 }}
               className="card rise flex flex-col items-start justify-between gap-5 p-6 sm:col-span-2 min-[400px]:flex-row min-[400px]:items-center min-[400px]:gap-4"
             >
               <p className="display text-base leading-tight">
@@ -140,27 +167,15 @@ export default function Hero() {
         </div>
 
         {/* Stats */}
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-4">
           {stats.map((stat, i) => (
             <Stat
               key={stat.label}
               stat={stat}
               tint={i + 1}
-              delay={210 + i * 50}
+              order={4 + i}
             />
           ))}
-        </div>
-
-        {/* Tech marquee — two rows running opposite ways on a tipped plane */}
-        <div className="marquee marquee-mask marquee-sheen card rise mt-4 overflow-hidden py-8">
-          {/* `perspective` gets its own wrapper — the card above it carries
-              backdrop-filter and a mask, which flatten 3D on their element. */}
-          <div className="marquee-tilt">
-            <div className="marquee-deck space-y-3">
-              <MarqueeRow items={marquee} />
-              <MarqueeRow items={[...marquee].reverse()} reverse back />
-            </div>
-          </div>
         </div>
 
         <a
@@ -176,42 +191,22 @@ export default function Hero() {
 }
 
 // `tint` picks one of the three .stat-card--N hues defined in index.css.
-function Stat({ stat, tint, delay }) {
+function Stat({ stat, tint, order }) {
   const { ref, display } = useCountUp(stat.value);
 
   return (
     <Surface
-      style={{ "--d": `${delay}ms` }}
-      className={`card stat-card stat-card--${tint} rise shine overflow-hidden p-6`}
+      tilt
+      style={{ "--i": order }}
+      className={`card stat-card stat-card--${tint} rise shine overflow-hidden p-4 sm:p-6`}
     >
-      <p ref={ref} className="stat-value display text-2xl tabular-nums">
+      <p ref={ref} className="stat-value display text-xl tabular-nums sm:text-2xl">
         {display}
       </p>
-      <p className="mono mt-2 text-[11px] uppercase tracking-[0.06em] text-ink-3">
+      <p className="mono mt-2 text-[10px] leading-snug uppercase tracking-[0.06em] text-ink-3 sm:text-[11px]">
         {stat.label}
       </p>
     </Surface>
-  );
-}
-
-// `back` sits the row further into the deck — see .marquee-row--back. The
-// wrapper exists so the depth offset and the scroll animation aren't fighting
-// over `transform` on one element.
-function MarqueeRow({ items, reverse = false, back = false }) {
-  return (
-    <div className={`marquee-row ${back ? "marquee-row--back" : ""}`}>
-      <div
-        className={`flex w-max gap-3 ${
-          reverse ? "animate-marquee-reverse" : "animate-marquee"
-        }`}
-      >
-        {[...items, ...items].map((tech, i) => (
-          <span key={`${tech}-${i}`} className="chip-tech mono">
-            {tech}
-          </span>
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -223,7 +218,7 @@ function Photo() {
   if (failed) {
     return (
       <Surface
-        style={{ "--d": "120ms" }}
+        style={{ "--i": 2 }}
         className="card rise grid min-h-52 place-items-center"
       >
         <span className="display text-2xl text-ink-3">
@@ -235,8 +230,9 @@ function Photo() {
 
   return (
     <Surface
-      style={{ "--d": "120ms" }}
-      className="card photo-frame rise min-h-52"
+      tilt
+      style={{ "--i": 2 }}
+      className="card photo-frame rise aspect-square min-h-52 sm:aspect-auto"
     >
       <img
         src={site.photo}

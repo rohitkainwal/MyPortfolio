@@ -23,14 +23,14 @@ import {
 } from "react-icons/si";
 import FigmaLogo from "../components/FigmaLogo";
 
-// Every tool in the marquee, with the mark it wears and the hue it casts.
+// Every tool on the page, with the mark it wears and the hue it casts.
 //
 // Each one keeps its own brand colour — the same call FigmaLogo already makes
 // for its mark: a logo earns its place by being recognisable at a glance, and a
 // row of identical grey silhouettes gives that up for nothing.
 //
-// `color` paints the glyph. `tint` is an RGB triple that <TechRing /> blends
-// into the wash behind the ring. They are separate fields because for three
+// `color` paints the glyph (and the hover wash on its Skills row). `tint` is
+// an RGB triple, kept for a softer wash of the same hue. They are separate fields because for three
 // entries they cannot be the same value:
 //
 //   Express ships as #000000, which vanishes on a dark card, so the glyph takes

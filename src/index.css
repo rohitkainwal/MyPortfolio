@@ -46,97 +46,196 @@
      should feel like it settles rather than stops — it is now the default for
      every transition on the page, so hovers, reveals and focus states all
      decelerate the same way instead of mixing this with the browser's `ease`.
-     Deliberate exceptions keep their own curve: the marquee and ring run
-     `linear` because a scroll that eases is a scroll that stutters, the pulses
+     Deliberate exceptions keep their own curve: the pulses
      run `ease-in-out` because they breathe, and the .shine sweep keeps `ease`.
      Not per theme — timing does not change with the palette. */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --bg: #f4f5f5;
-  --card: #ffffff;
-  --card-2: #eceff0;
-  --line: rgb(0 0 0 / 0.08);
-  --ink: #0f1212;
-  --ink-2: #616a6a;
-  --ink-3: #97a0a0;
-  --btn: #111514;
+  /* Motion tokens. The same numbers live in src/lib/motion.js for the
+     JS-driven animation. They are written twice because the CSS needs them
+     before any script runs, so if you change one, change the other. */
+  --dur-1: 0.2s; /* dur.fast: hover, state changes */
+  --dur-2: 0.4s; /* dur.base: entrances */
+  --dur-3: 0.7s; /* dur.slow: masked lines, slow zooms */
+  --stagger: 0.06s; /* stagger */
+  --rise: 12px; /* distance.rise */
+  --lift: 4px; /* distance.lift */
+  --loop-aura: 24s; /* the contact card's drifting gradient */
+
+  /* Same three colours as dark mode, the other way up: key black #0b0b0c for
+     text and buttons, smoke gray, and a little #c8102e. Smoke gray itself is
+     too light to read as text on white (3.3:1), so it is kept for lines and
+     the glows, and body text takes a darker cut of the same grey. Red text
+     takes a deeper cut of the red (see --tint below).
+
+     The page is warm paper rather than cool grey, so it reads as printed
+     rather than clinical: off-white page, cream-white cards, and the glows
+     tinted by --paper-rgb, a warm grey, instead of the cooler smoke. */
+  --bg: #f5f3ef;
+  --card: #fffdfa;
+  --card-2: #efebe5;
+  --line: rgb(40 32 24 / 0.09);
+  --paper-rgb: 150 138 120;
+  --ink: #0b0b0c;
+  --ink-2: #5f6268; /* smoke gray, darkened for text */
+  --ink-3: #6a6d73;
+  --btn: #0b0b0c;
   --btn-ink: #ffffff;
-  --tint: #d8efee;
-  --tint-ink: #0c6b67;
-  --accent: #14807c;
+  /* Red on warm paper: never as a pink wash, which fights the beige. Tinted
+     surfaces (chips, the nav pill, icon plates) are warm sand instead, and
+     red text is a deeper oxblood (#a80d26, 6.4:1 on the sand) that sits on
+     paper the way ink does. The full #c8102e stays for solid marks: button
+     fills, the map pin, dots. */
+  --tint: #f0ebe4;
+  --tint-ink: #a80d26;
+  --accent: #c8102e;
   --accent-ink: #ffffff;
-  --glow: rgb(214 240 238 / 0.85);
-  --spot: rgb(250 255 255 / 0.55);
-  --sheen: rgb(150 220 215 / 0.16);
-  --vs-blue: rgb(86 156 214 / 0.16);
-  --vs-teal: rgb(78 201 176 / 0.14);
-  --vs-purple: rgb(197 134 192 / 0.12);
-  --map-land: #f0ede6;
-  --map-block: #e3dfd6;
-  --map-park: #c8e6c9;
-  --map-water: #a9d2f5;
-  --map-road: #ffffff;
-  --map-highway: #fbbc04;
-  --map-pin: #ea4335;
-  --wash-1: rgb(46 140 136 / 0.1);
-  --wash-2: rgb(79 165 140 / 0.08);
-  --wash-3: rgb(79 115 146 / 0.09);
-  --wash-4: rgb(91 107 168 / 0.08);
-  --wash-5: rgb(138 124 176 / 0.1);
+  --smoke-rgb: 138 141 147;
+  --sec: var(--paper-rgb);
+  --glow: rgb(var(--paper-rgb) / 0.12);
+  --spot: rgb(255 253 248 / 0.6);
+  --sheen: rgb(var(--paper-rgb) / 0.14);
+  /* The hero card's corner glows: warm paper light only. */
+  --vs-blue: rgb(var(--paper-rgb) / 0.12);
+  --vs-teal: rgb(var(--paper-rgb) / 0.08);
+  --vs-purple: rgb(var(--paper-rgb) / 0.1);
+  --map-land: #f1eee8;
+  --map-block: #e5e0d8;
+  --map-park: #ebe7df;
+  --map-water: #dedad2;
+  --map-road: #fffdfa;
+  --map-highway: #b3ada4;
+  --map-pin: #c8102e;
+  --wash-1: rgb(var(--paper-rgb) / 0.07);
+  --wash-2: rgb(var(--paper-rgb) / 0.05);
+  --wash-3: rgb(var(--paper-rgb) / 0.07);
+  --wash-4: rgb(var(--paper-rgb) / 0.05);
+  --wash-5: rgb(var(--paper-rgb) / 0.07);
   --glass-top: rgb(255 255 255 / 0.75);
+  --glass-red: rgb(var(--paper-rgb) / 0.08);
   --glass-edge: rgb(255 255 255 / 0.08);
   --glass-shadow: rgb(20 16 15 / 0.34);
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  /* Dark UI reads depth by getting lighter as a surface comes forward, not
-     darker. These used to run the other way once the page wash was over them:
-     the wash lifted the background to l11-12 while a card, 72% opaque over it,
-     sat at l9 — so every card was measurably darker than the page it was
-     supposed to be sitting on, and only its hairline said where it ended.
-     Each step is now clear of the one behind it: page l5, card l15, card-2
-     l18, which lands around five points of lightness between the page and a
-     card after the wash. */
-  --bg: #000000;
-  --card: #212827;
-  --card-2: #2a3231;
-  --line: rgb(255 255 255 / 0.11);
-  --ink: #f2f5f4;
-  --ink-2: #9aa4a3;
-  --ink-3: #6b7574;
-  --btn: #f2f5f4;
-  --btn-ink: #111514;
-  --tint: #163230;
-  --tint-ink: #7fd8d2;
-  --accent: #17918c;
+  /* Key black, smoke gray, and a little red. Everything neutral is a step of
+     one grey family on #0b0b0c; #c8102e is the one colour, kept for things
+     that are meant to be noticed (the statement band, the map pin, a few
+     icons). It is too dark to read as small text on black (3.3:1), so small
+     coloured text takes --tint-ink, a lighter cut of the same red (4.9:1).
+
+     Depth still reads by surfaces getting lighter as they come forward: page
+     #0b0b0c, card #161618, card-2 #1e1f22. */
+  --bg: #0b0b0c;
+  --card: #161618;
+  --card-2: #1e1f22;
+  --line: rgb(255 255 255 / 0.09);
+  --ink: #f2f2f3;
+  --ink-2: #8a8d93; /* smoke gray */
+  --ink-3: #777a80;
+  --btn: #f2f2f3;
+  --btn-ink: #0b0b0c;
+  --tint: #2a0c12;
+  --tint-ink: #f0485e;
+  --accent: #c8102e;
   --accent-ink: #ffffff;
-  --glow: rgb(80 200 195 / 0.07);
-  --spot: rgb(230 255 253 / 0.055);
-  --sheen: rgb(120 220 215 / 0.06);
-  --vs-blue: rgb(86 156 214 / 0.2);
-  --vs-teal: rgb(78 201 176 / 0.17);
-  --vs-purple: rgb(197 134 192 / 0.16);
-  --map-land: #242f3e;
-  --map-block: #2c3949;
-  --map-park: #1e3b2c;
-  --map-water: #17263c;
-  --map-road: #3c4757;
-  --map-highway: #8a7333;
-  --map-pin: #ea4335;
-  /* Lighter than they were. At the old alphas the wash was doing two jobs at
-     once — colouring the page and lifting it — and the lifting is what put the
-     background above the cards. Colour only now; the lifting is the surface
-     tokens' job. */
-  --wash-1: rgb(46 140 136 / 0.1);
-  --wash-2: rgb(79 165 140 / 0.07);
-  --wash-3: rgb(79 115 146 / 0.085);
-  --wash-4: rgb(91 107 168 / 0.07);
-  --wash-5: rgb(138 124 176 / 0.095);
-  --glass-top: rgb(255 255 255 / 0.16);
+  /* The rgb() form of smoke gray, for the washes and glows below that are
+     written as "r g b / alpha". */
+  --smoke-rgb: 138 141 147;
+  /* Dark has no paper: the warm grey the light theme lights things in is
+     plain smoke here. */
+  --paper-rgb: var(--smoke-rgb);
+  --glow: rgb(var(--smoke-rgb) / 0.06);
+  --spot: rgb(255 255 255 / 0.04);
+  --sheen: rgb(255 255 255 / 0.05);
+  --vs-blue: rgb(var(--smoke-rgb) / 0.14);
+  --vs-teal: rgb(var(--smoke-rgb) / 0.1);
+  --vs-purple: rgb(200 16 46 / 0.08);
+  --map-land: #18181a;
+  --map-block: #222326;
+  --map-park: #1c1d1f;
+  --map-water: #121214;
+  --map-road: #34363a;
+  --map-highway: #5a5d63;
+  --map-pin: #c8102e;
+  --wash-1: rgb(var(--smoke-rgb) / 0.06);
+  --wash-2: rgb(var(--smoke-rgb) / 0.05);
+  --wash-3: rgb(var(--smoke-rgb) / 0.06);
+  --wash-4: rgb(var(--smoke-rgb) / 0.05);
+  --wash-5: rgb(var(--smoke-rgb) / 0.06);
+  --glass-top: rgb(255 255 255 / 0.07);
+  --glass-red: rgb(200 16 46 / 0.09);
   --glass-edge: rgb(255 255 255 / 0.02);
   --glass-shadow: rgb(0 0 0 / 0.7);
+  /* The hue a card, a section's glow and the nav bar are lit in. Light mode
+     drifts teal to violet down the page; dark stays in smoke gray. */
+  --sec: var(--smoke-rgb);
   color-scheme: dark;
+}
+
+/* Both themes drop the per-section hues (teal through violet) for smoke gray,
+   so the only colour left on the page is the red. More specific than the
+   .section-glow--* / .stat-card--* / [data-sec] rules they override, which
+   are left in place in case the drift is wanted back. */
+:root [class*="section-glow--"],
+:root .stat-card {
+  --sec: var(--paper-rgb);
+  --stat: var(--paper-rgb);
+}
+:root[data-theme],
+:root[data-theme][data-sec] {
+  --nav-rgb: var(--paper-rgb);
+}
+
+/* --- light mode polish ---------------------------------------------------
+   On a pale page, the warm grey used at dark-mode strengths turned muddy:
+   brown stat cards, a beige navbar. Here it is used lightly, the stat cards
+   take the red instead, and the cards get a little more lift, which is
+   where depth comes from on a light page. */
+:root:not([data-theme="dark"]) {
+  --glass-shadow: rgb(60 44 30 / 0.22);
+}
+:root:not([data-theme="dark"]) .card {
+  box-shadow: inset 0 1px 0 var(--glass-top),
+    0 1px 2px rgb(60 44 30 / 0.04),
+    0 20px 44px -28px var(--glass-shadow);
+}
+:root:not([data-theme="dark"]) .stat-card {
+  --stat: var(--paper-rgb);
+  --stat-fill: 0.05;
+  --stat-pool: 0.08;
+  --stat-edge: 0.16;
+  --stat-mix: 0%;
+}
+/* Tinted pills get a hairline of the red, so sand plus red text reads as
+   one deliberate mark rather than text on a stain. */
+:root:not([data-theme="dark"]) .chip,
+:root:not([data-theme="dark"]) .nav-indicator {
+  box-shadow: inset 0 0 0 1px rgb(168 13 38 / 0.16);
+}
+:root:not([data-theme="dark"]) .proc-icon {
+  color: var(--tint-ink);
+  border-color: rgb(168 13 38 / 0.16);
+}
+/* The contact card's drifting light, in warm paper rather than red. */
+:root:not([data-theme="dark"]) .contact-aura {
+  background: radial-gradient(
+      34% 30% at 30% 35%,
+      rgb(var(--paper-rgb) / 0.16),
+      transparent 70%
+    ),
+    radial-gradient(
+      30% 28% at 70% 65%,
+      rgb(var(--paper-rgb) / 0.12),
+      transparent 70%
+    );
+}
+:root:not([data-theme="dark"]) .nav-tint {
+  --nav-tint: rgb(var(--nav-rgb) / 0.1);
+}
+:root:not([data-theme="dark"]) .field {
+  background-color: color-mix(in srgb, var(--card) 85%, transparent);
 }
 
 html {
@@ -239,8 +338,33 @@ body {
 
 /* The one line in the accent band. Same slope again, a third of the size. */
 .display-statement {
-  font-size: clamp(1.25rem, 0.76rem + 2.17vw, 2.5rem);
+  font-size: clamp(1.15rem, 0.85rem + 1.2vw, 1.9rem);
+  line-height: 1.25;
   text-wrap: balance;
+}
+
+/* The statement card (components/Statement.jsx): compact, glass, the red
+   kept to the quote mark and the key words. */
+.statement-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.75rem 1.5rem;
+}
+@media (min-width: 768px) {
+  .statement-card {
+    gap: 1.5rem;
+    padding: 2.25rem 2.75rem;
+  }
+}
+.statement-mark {
+  flex: none;
+  font-size: clamp(2.5rem, 1.8rem + 2.5vw, 4rem);
+  line-height: 0.8;
+  color: var(--accent);
+}
+.word--key {
+  color: var(--tint-ink);
 }
 
 /* Last lines that come out as one orphaned word are the tell that nobody looked
@@ -356,6 +480,20 @@ p {
     transparent
   );
 }
+/* The drawn part of the rail (components/TimelineRail.jsx): same place as
+   the faint rail, in ink, grown downward by --draw as the timeline scrolls
+   up the screen. Starts drawn, so without the script the rail is whole. */
+.tl-draw {
+  position: absolute;
+  left: 5px;
+  top: 36px;
+  bottom: 36px;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--ink-3) 85%, transparent);
+  transform: scaleY(var(--draw, 1));
+  transform-origin: top;
+  pointer-events: none;
+}
 .tl-row {
   position: relative;
 }
@@ -424,6 +562,40 @@ p {
   scale: 1 1;
 }
 
+/* Column headings in the footer. */
+.foot-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* The name across the foot of the card, at display size, fading from a
+   trace of ink into the glass. It rises out of its mask with the card
+   (.line-mask). Sized to the viewport so it always fits on one line. */
+.foot-wordmark {
+  margin: 2.5rem 0 1.5rem;
+  font-size: clamp(2.75rem, 11vw, 9.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  text-align: center;
+  user-select: none;
+}
+/* The fade sits on the moving line itself, so the gradient travels with the
+   text as it rises. */
+.foot-wordmark .line-mask > span {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ink) 13%, transparent),
+    color-mix(in srgb, var(--ink) 2%, transparent)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 /* A logo someone else drew, shown as they drew it.
    TeQ Mavens' wordmark is chrome: every pixel of it sits above half
    luminance, so on a light card it washes out into the paper. It gets its own
@@ -487,6 +659,39 @@ p {
   background: var(--row, var(--ink));
 }
 
+/* Skills rows: on hover a wash in the tool's own colour sweeps in from the
+   left behind the row, and its mark grows a touch. Transform only. The wash
+   is centred on the text, not the row box, which carries the gap to the next
+   row as bottom padding. */
+.skill-row {
+  position: relative;
+  isolation: isolate;
+}
+.skill-row::before {
+  content: "";
+  position: absolute;
+  inset: -7px -12px 5px;
+  z-index: -1;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--row, var(--ink)) 11%, transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-2) var(--ease);
+}
+.skill-row:last-child::before {
+  bottom: -7px;
+}
+.skill-row:hover::before {
+  transform: none;
+}
+.skill-row > .tech-icon {
+  display: inline-flex;
+  transition: transform var(--dur-2) var(--ease);
+}
+.skill-row:hover > .tech-icon {
+  transform: scale(1.15);
+}
+
 .head-rule {
   flex: 1;
   height: 1px;
@@ -509,18 +714,30 @@ p {
   }
 }
 
-/* Frosted bento card */
+/* Frosted glass card. A fill that is a little clearer at the bottom than the
+   top, so the panel reads as lit from above; a 1px highlight along the top
+   edge; and a soft shadow underneath to lift it off the page. The blur is
+   what makes it glass: the coloured light behind (.ambient-wash and the
+   section glows) comes through softened. */
 .card {
-  background: color-mix(in srgb, var(--card) 72%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--card) 70%, transparent),
+    color-mix(in srgb, var(--card) 52%, transparent)
+  );
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: inset 0 1px 0 var(--glass-top),
+    0 18px 40px -30px var(--glass-shadow);
 }
 /* 72% of a dark card over a dark page is mostly page: the surface colour
    barely survives the mix, which is the other half of why the cards sank. The
    light theme keeps 72% — there the page is bright enough that a translucent
    card still reads as a lighter plane. */
 [data-theme="dark"] .card {
+  box-shadow: inset 0 1px 0 var(--glass-top), 0 24px 50px -34px var(--glass-shadow);
   /* A card also takes a few percent of the hue its section is lit in. --sec is
      set on the section wrapper by .section-glow--* and inherits, so this is
      the same colour the page behind the card is washed in — which is what
@@ -623,7 +840,11 @@ p {
       var(--glow),
       transparent 70%
     ),
-    radial-gradient(ellipse 45% 35% at 88% 20%, var(--glow), transparent 75%);
+    radial-gradient(ellipse 45% 35% at 88% 20%, var(--glow), transparent 75%),
+    /* Two faint pools the glass cards pick up through their blur: the red
+       low on the left, smoke on the right. */
+    radial-gradient(ellipse 40% 35% at 8% 78%, var(--glass-red), transparent 72%),
+    radial-gradient(ellipse 38% 40% at 96% 62%, var(--glow), transparent 72%);
 }
 
 .grain {
@@ -690,6 +911,11 @@ p {
 }
 .section-glow--projects {
   --sec: 79 165 140;
+  --sec-x: 12%;
+  --sec-x2: 90%;
+}
+.section-glow--process {
+  --sec: 79 115 146;
   --sec-x: 12%;
   --sec-x2: 90%;
 }
@@ -899,11 +1125,51 @@ p {
   font-weight: 500;
   background: var(--btn);
   color: var(--btn-ink);
-  transition: transform 0.25s var(--ease), opacity 0.25s var(--ease);
+  transition: transform 0.25s var(--ease), color var(--dur-2) var(--ease);
+  /* Fill sweep: on hover a second fill wipes across the button from the
+     left, and back out to the right on the way off. Primary buttons fill with
+     the red, ghost ones with ink. One scaled layer, so it is transform only. */
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform var(--dur-2) var(--ease);
 }
 .btn:hover {
   transform: translateY(-2px);
-  opacity: 0.9;
+}
+.btn:hover::before,
+.btn:focus-visible::before {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+.btn:hover,
+.btn:focus-visible {
+  color: var(--accent-ink);
+}
+.btn-ghost::before {
+  background: var(--ink);
+}
+.btn-ghost:hover,
+.btn-ghost:focus-visible {
+  color: var(--bg);
+}
+/* Brand buttons already answer hover with their own tint. */
+.btn-brand::before {
+  content: none;
+}
+.btn-brand:hover,
+.btn-brand:focus-visible {
+  color: var(--ink);
 }
 
 .btn-ghost {
@@ -914,16 +1180,12 @@ p {
 
 /* A ghost button that belongs to a product. --brand is set per button; the
    fill and border take that hue on hover so the mark beside the label is not
-   the only thing saying whose link this is.
-
-   opacity is pinned back to 1 because .btn:hover drops it to 0.9, which mutes
-   the brand mark just as the button is meant to be showing it off. */
+   the only thing saying whose link this is. It skips the fill sweep. */
 .btn-brand {
   transition: transform 0.25s var(--ease), background-color 0.35s var(--ease),
     border-color 0.35s var(--ease);
 }
 .btn-brand:hover {
-  opacity: 1;
   background: color-mix(in srgb, var(--brand, var(--accent)) 12%, transparent);
   border-color: color-mix(in srgb, var(--brand, var(--accent)) 45%, var(--line));
 }
@@ -975,24 +1237,6 @@ p {
   color: var(--tint-ink);
 }
 
-/* Fade the marquee out at all four edges instead of hard-cutting the chips.
-   Two layers intersected: the horizontal one dissolves the chips into the
-   sides, the vertical one softens the tipped deck top and bottom so it reads
-   as a surface receding rather than a band with sawn-off ends. */
-.marquee-mask {
-  --marquee-fade: linear-gradient(
-      to right,
-      transparent,
-      #000 15%,
-      #000 85%,
-      transparent
-    ),
-    linear-gradient(to bottom, transparent, #000 26%, #000 74%, transparent);
-  mask-image: var(--marquee-fade);
-  mask-composite: intersect;
-  -webkit-mask-image: var(--marquee-fade);
-  -webkit-mask-composite: source-in;
-}
 
 .skip-link {
   position: absolute;
@@ -1014,128 +1258,92 @@ p {
 /* Scroll reveal — toggled by <Reveal />. One motion for the whole page: a
    short fade and rise. Every section entering the same way is what makes it
    read as considered rather than busy. */
+/* Scroll-in entrance (components/Reveal.jsx). */
 .reveal {
   opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
-  transition-delay: var(--delay, 0ms);
+  transform: translateY(var(--rise));
+  transition: opacity var(--dur-2) var(--ease),
+    transform var(--dur-2) var(--ease);
+  transition-delay: calc(var(--i, 0) * var(--stagger));
 }
 .reveal.show {
   opacity: 1;
   transform: none;
 }
 
-/* --- marquee -------------------------------------------------------------
-   Two rows running opposite ways, tipped back on the X axis so the strip
-   reads as a surface rather than a flat band. */
-.marquee {
-  position: relative;
+/* Heading lines (components/MaskLines.jsx) rise out of a mask one after
+   another once their Reveal shows. The small padding keeps descenders
+   inside the mask; the matching negative margin keeps the line height. */
+.line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
 }
-.marquee-tilt {
-  perspective: 900px;
-}
-.marquee-deck {
-  transform: rotateX(7deg);
-  transform-style: preserve-3d;
-}
-
-/* The back row is pushed away inside the same preserve-3d deck, so the
-   perspective above — not a hardcoded scale — is what shrinks it. Paired with
-   the drop in opacity, the two rows sit at different depths rather than
-   reading as one band split in half. The translate lives on this wrapper
-   because the scroll animation owns `transform` on the element inside it. */
-.marquee-row {
-  transform-style: preserve-3d;
-}
-.marquee-row--back {
-  transform: translateZ(-60px);
-  opacity: 0.6;
-}
-
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-@keyframes marquee-reverse {
-  from {
-    transform: translateX(-50%);
-  }
-}
-/* Slow. At the old 32s the strip pulled the eye away from the headline; at
-   this pace it reads as ambient. The two durations stay coprime-ish so the
-   rows don't settle into a visible repeating pattern against each other. */
-.animate-marquee {
-  animation: marquee 46s linear infinite;
-  will-change: transform;
-}
-.animate-marquee-reverse {
-  animation: marquee-reverse 55s linear infinite;
-  will-change: transform;
-}
-.marquee:hover .animate-marquee,
-.marquee:hover .animate-marquee-reverse {
-  animation-play-state: paused;
-}
-
-/* A slow highlight crossing the whole strip every 11s, then waiting off-screen
-   for most of the cycle. Both rest positions are outside the frame, so the
-   loop point is never visible. */
-.marquee-sheen::after {
-  content: "";
-  position: absolute;
-  inset: -30% -15%;
-  z-index: 2;
-  pointer-events: none;
-  background: linear-gradient(
-    104deg,
-    transparent 40%,
-    var(--sheen) 50%,
-    transparent 60%
+.line-mask > span {
+  display: block;
+  transform: translateY(110%);
+  transition: transform var(--dur-3) var(--ease);
+  transition-delay: calc(
+    var(--i, 0) * var(--stagger) + 0.1s + var(--l, 0) * var(--stagger) * 1.5
   );
-  animation: marquee-sheen 11s ease-in-out infinite;
 }
-@keyframes marquee-sheen {
-  0% {
-    translate: -75% 0;
-  }
-  55%,
-  100% {
-    translate: 135% 0;
-  }
+.reveal.show .line-mask > span {
+  transform: none;
 }
 
-/* Tech chips. A glass pill rather than a flat swatch: a white wash that only
-   reaches the top half, a hairline ring, and an inset highlight on the top
-   edge. The wash is white in both themes on purpose — it is standing in for
-   light falling on the pill, which does not invert with the palette. */
-.chip-tech {
-  position: relative;
-  white-space: nowrap;
-  border-radius: 999px;
-  padding: 0.6rem 1.1rem;
-  font-size: 11px;
-  color: var(--ink-2);
-  border: 1px solid var(--line);
-  background: linear-gradient(
-      180deg,
-      rgb(255 255 255 / 0.1),
-      rgb(255 255 255 / 0) 55%
-    ),
-    color-mix(in srgb, var(--card-2) 88%, transparent);
-  box-shadow: inset 0 1px 0 var(--glass-top),
-    0 8px 18px -14px var(--glass-shadow);
-  transition: color 0.3s var(--ease), border-color 0.3s var(--ease), box-shadow 0.3s var(--ease),
-    translate 0.3s var(--ease);
+/* Lists inside a Reveal (skills, project tech) come in item by item, each
+   --j a half-stagger behind the last. An animation with backwards fill rather
+   than a transition: it holds the items hidden only until their turn, then
+   hands back to their own styles, so their hover transitions carry no delay. */
+.reveal:not(.show) .stagger > * {
+  opacity: 0;
 }
-/* Hovering the strip pauses it, so the chip under the pointer is holding
-   still and worth making responsive. */
-.chip-tech:hover {
-  translate: 0 -2px;
-  color: var(--ink);
-  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
-  box-shadow: inset 0 1px 0 var(--glass-top),
-    0 12px 24px -14px color-mix(in srgb, var(--accent) 55%, transparent);
+.reveal.show .stagger > * {
+  animation: stagger-in var(--dur-2) var(--ease) backwards;
+  animation-delay: calc(
+    var(--i, 0) * var(--stagger) + 0.15s + var(--j, 0) * var(--stagger) / 2
+  );
+}
+@keyframes stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* A Reveal that was already showing on mount (returning to the page) skips
+   all of the above. */
+.reveal[data-seen] .stagger > * {
+  animation: none;
+}
+.reveal[data-seen] .line-mask > span,
+.reveal[data-seen] .word {
+  transition: none;
+}
+
+/* The statement band lights up word by word once it is in view. */
+.reveal .word {
+  opacity: 0.15;
+  transition: opacity var(--dur-3) var(--ease);
+  transition-delay: calc(0.2s + var(--w, 0) * var(--stagger) / 2);
+}
+.reveal.show .word {
+  opacity: 1;
+}
+
+/* Motion renders some things hidden until its animation chunk arrives (the
+   case study's intro, drawn icons, wiped-in images). If the chunk never
+   does, main.jsx sets data-motion="off" and this puts everything back. */
+[data-motion="off"] [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+[data-motion="off"] [data-draw] {
+  stroke-dasharray: none !important;
+  stroke-dashoffset: 0 !important;
+}
+[data-motion="off"] [data-wipe] {
+  clip-path: none !important;
 }
 
 /* --- 3D tilt -------------------------------------------------------------
@@ -1143,12 +1351,21 @@ p {
    and parallax this used to drive read as busy at page scale. */
 .surface {
   position: relative;
-  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease),
-    border-color 0.35s var(--ease);
+  transition: transform var(--dur-2) var(--ease),
+    box-shadow var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease);
 }
 .surface:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 18px 40px -28px rgb(0 0 0 / 0.3);
+  transform: translateY(calc(var(--lift) * -1));
+  box-shadow: 0 22px 44px -30px rgb(0 0 0 / 0.32);
+}
+/* Desktop only: cards marked data-tilt lean a degree or so towards the
+   pointer as well as lifting. --rx/--ry are written by hooks/useTilt.js,
+   which only listens to a mouse and stands down under reduced motion. */
+@media (hover: hover) and (pointer: fine) {
+  .surface[data-tilt]:hover {
+    transform: translateY(calc(var(--lift) * -1)) perspective(1200px)
+      rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  }
 }
 
 /* --- magnetic buttons ----------------------------------------------------
@@ -1156,144 +1373,43 @@ p {
    .btn:hover instead of overwriting it. */
 .magnetic {
   translate: var(--pull-x, 0) var(--pull-y, 0);
-  transition: translate 0.45s var(--ease);
+  transition: translate var(--dur-3) var(--ease);
 }
 
-/* --- headline character reveal ------------------------------------------ */
-.split {
-  display: inline-block;
+/* --- hero intro ----------------------------------------------------------
+   Each line of the intro rises out of its own mask, one after the next, then
+   the paragraph and buttons fade up behind them. --i is the item's place in
+   the sequence, set inline in Hero.jsx. The whole thing lands inside a second.
+
+   The mask is padded and pulled back by the same amount so descenders (the p
+   in "developer") are not clipped by it. Transform only, no opacity, so the
+   headline is never transparent, only out of view. */
+.intro-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
 }
-.split-word {
-  display: inline-block;
-  white-space: nowrap;
-  perspective: 600px;
+.intro-line > span {
+  display: block;
+  animation: line-up var(--dur-3) var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger) + var(--stagger));
 }
-.split-char {
-  display: inline-block;
-  transform-origin: 50% 100%;
-  animation: char-in 0.5s var(--ease) backwards;
-  animation-delay: var(--d, 0ms);
-}
-@keyframes char-in {
+@keyframes line-up {
   from {
-    opacity: 0;
-    transform: translateY(0.18em) rotateX(-35deg);
+    transform: translateY(110%);
   }
 }
-
-/* --- 3D tech ring -------------------------------------------------------- */
-/* --- ring wash -----------------------------------------------------------
-   <TechRing /> writes --ring-tint here every frame: the brand hues of the
-   front-facing logos, blended by how square-on each one is. So the panel goes
-   yellow under JavaScript, cyan under React, purple under Figma.
-
-   No transition on this. The value already arrives pre-eased — it is a
-   weighted blend that moves a little each frame — so a transition would only
-   add lag between the chip reaching the front and its colour getting there. */
-.ring-stage {
-  position: relative;
-  --ring-tint: 46 140 136;
+.intro-in {
+  animation: rise-in var(--dur-2) var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger) + var(--stagger));
 }
-.ring-glow {
-  position: absolute;
-  /* Reaches up behind the heading and out past both sides. Nothing here can
-     grow the page: the card in <Skills /> is overflow-hidden and clips it. */
-  inset: -150px -12% -48px;
-  z-index: 0;
-  pointer-events: none;
-  background: radial-gradient(
-      48% 44% at 50% 64%,
-      rgb(var(--ring-tint) / var(--ring-a)),
-      transparent 70%
-    ),
-    radial-gradient(
-      76% 58% at 50% 104%,
-      rgb(var(--ring-tint) / var(--ring-b)),
-      transparent 74%
-    );
-}
-.ring-stage {
-  --ring-a: 0.2;
-  --ring-b: 0.11;
-}
-/* Brand hues are picked for white backgrounds and go muddy on a dark card, so
-   dark leans on more of the hue to land in the same place. */
-[data-theme="dark"] .ring-stage {
-  --ring-a: 0.26;
-  --ring-b: 0.15;
-}
-/* The chips have to stay in front of their own wash. */
-.ring-mask {
-  position: relative;
-  z-index: 1;
-}
-.ring-mask {
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 15%,
-    #000 85%,
-    transparent
-  );
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 15%,
-    #000 85%,
-    transparent
-  );
-}
-/* Transform, opacity and z-index are all written per frame by <TechRing />. */
-.ring-viewport {
-  position: relative;
-  height: 190px;
-  cursor: grab;
-  touch-action: pan-y;
-}
-.ring-viewport:active {
-  cursor: grabbing;
-}
-.ring-item {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  display: flex;
-  height: 40px;
-  align-items: center;
-  justify-content: center;
-  /* Tighter on the logo side than the label side, so the mark doesn't look
-     stranded against the pill's curve. */
-  gap: 9px;
-  padding: 0 16px 0 13px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--card) 88%, transparent);
-  color: var(--ink-2);
-  font-size: 13px;
-  white-space: nowrap;
-  user-select: none;
-  will-change: transform, opacity;
-}
-/* A phone gets half as many chips (see NARROW in TechRing) and a smaller pill
-   to put them in, which buys back the room the ellipse lost with the viewport. */
-@media (max-width: 639px) {
-  .ring-viewport {
-    height: 168px;
-  }
-  .ring-item {
-    height: 34px;
-    gap: 7px;
-    padding: 0 12px 0 10px;
-    font-size: 11px;
-  }
-}
-
-/* Logos carry their own brand colour, so they are the one thing on the ring
-   that must not dim with the chip text. */
-.tech-icon {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
+/* Once per session: index.html and lib/session.js set this after the first
+   play, and the page then simply appears. */
+[data-intro="seen"] .intro-line > span,
+[data-intro="seen"] .intro-in,
+[data-intro="seen"] #home .rise {
+  animation: none;
 }
 
 /* --- project card chips --------------------------------------------------
@@ -1349,10 +1465,98 @@ p {
    than in a group-hover utility so one declaration owns both the amount and
    the timing. */
 .shot-img {
-  transition: transform 0.9s var(--ease);
+  transition: transform var(--dur-3) var(--ease), opacity var(--dur-3) var(--ease);
 }
 .group:hover .shot-img {
   transform: scale(1.045);
+}
+
+/* --- custom cursor (components/Cursor.jsx) ------------------------------- */
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+.cursor-disc {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ink);
+}
+.cursor-label {
+  font: 500 10px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bg);
+}
+
+/* --- contact aura ----------------------------------------------------------
+   A soft wash of the accent drifting behind the contact card, slow and low
+   contrast. The layer is oversized and only ever moved and turned, so the
+   gradient is painted once and the loop is transform-only. */
+.contact-aura {
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+      34% 30% at 30% 35%,
+      color-mix(in srgb, var(--accent) 14%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      30% 28% at 70% 65%,
+      color-mix(in srgb, var(--tint-ink) 12%, transparent),
+      transparent 70%
+    );
+  animation: aura-drift var(--loop-aura) ease-in-out infinite alternate;
+}
+@keyframes aura-drift {
+  from {
+    transform: translate(-6%, -4%) rotate(0deg);
+  }
+  to {
+    transform: translate(6%, 5%) rotate(24deg);
+  }
+}
+
+/* --- page transitions (lib/pageTransition.js) -----------------------------
+   A page arriving by navigation is pinned over the one leaving until that
+   one has faded out, then dropped back into normal flow. */
+.page--entering {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+/* The page that has finished fading out, for the moment before React removes
+   it: out of flow, so its height leaves the document without the browser
+   clamping the scroll inside React's commit. */
+.page--leaving {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+/* --- case study image wipe -------------------------------------------------
+   The image is uncovered top to bottom as it scrolls up the screen; see
+   WipeImage in pages/CaseStudy.jsx. */
+/* The case study title takes focus after a route change so a screen reader
+   starts reading there. It isn't a control, so it gets no ring. */
+.cs-title:focus-visible {
+  outline: none;
+}
+
+.wipe {
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--line);
+  background: var(--card-2);
 }
 
 /* --- reading progress ---------------------------------------------------- */
@@ -1415,7 +1619,7 @@ p {
   --nav-rgb: 138 124 176;
 }
 /* A frosted dark bar eats colour, so it gets more of it to land in the same
-   place — the same trade .ring-stage already makes for its wash. */
+   place. */
 :root[data-theme="dark"] {
   --nav-tint: rgb(var(--nav-rgb) / 0.36);
 }
@@ -1444,12 +1648,53 @@ p {
   left: 0;
   z-index: -1;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--nav-ink) 16%, var(--card-2));
+  /* The red tint, with a hairline of the red and a highlight on its top
+     edge, so it reads as a lit pill rather than a flat patch. */
+  background: var(--tint);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent),
+    inset 0 1px 0 var(--glass-top);
   transform: translateX(var(--nav-x, 0px));
   width: var(--nav-w, 0px);
   opacity: var(--nav-o, 0);
   transition: transform 0.45s var(--ease),
     width 0.45s var(--ease), opacity 0.3s var(--ease);
+}
+/* A short red bar under the active tab, travelling with the pill. */
+.nav-indicator::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 14px;
+  height: 2px;
+  margin-left: -7px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+/* Tabs: the active one takes the red, the rest get a faint pill on hover. */
+.nav-tab {
+  border-radius: 999px;
+  color: var(--ink-2);
+  transition: color var(--dur-2) var(--ease),
+    background-color var(--dur-2) var(--ease);
+}
+.nav-tab:hover {
+  color: var(--ink);
+  background-color: rgb(var(--smoke-rgb) / 0.12);
+}
+.nav-tab.is-active {
+  color: var(--tint-ink);
+  font-weight: 500;
+}
+.nav-tab.is-active:hover {
+  background-color: transparent;
+}
+
+/* Mobile menu: the current section gets the same red. */
+.menu-item.is-active {
+  color: var(--tint-ink);
+  background: var(--tint);
 }
 
 /* --- pointer spotlight --------------------------------------------------- */
@@ -1505,13 +1750,13 @@ p {
 /* Cards arriving on first paint. Note this sets `animation`, so it can't share
    an element with .float-soft — the shorthand would clobber one of them. */
 .rise {
-  animation: rise-in 0.55s var(--ease) backwards;
-  animation-delay: var(--d, 0ms);
+  animation: rise-in var(--dur-2) var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
 }
 @keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(var(--rise));
   }
 }
 
@@ -1533,11 +1778,11 @@ p {
   }
 }
 .menu-in {
-  animation: menu-in 0.3s var(--ease);
+  animation: menu-in var(--dur-2) var(--ease);
 }
 .menu-item {
-  animation: menu-in 0.4s var(--ease) backwards;
-  animation-delay: var(--d, 0ms);
+  animation: menu-in var(--dur-2) var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger));
 }
 
 @keyframes pulse-dot {
@@ -1648,24 +1893,651 @@ p {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  /* Entrances keep their fade, lose their movement. More specific than the
+     catch-all above, so this transition survives it. */
   .reveal {
-    opacity: 1;
+    transform: none !important;
+    transition: opacity var(--dur-2) var(--ease) !important;
+  }
+  /* Lines, list items and words arrive with their card, all at once. */
+  .line-mask > span {
+    transform: none !important;
+  }
+  .stagger > * {
+    animation: none !important;
+  }
+  .reveal .word {
+    transition-delay: 0s !important;
+  }
+  .tl-draw {
     transform: none;
-    filter: none;
   }
   .surface:hover,
-  .marquee-deck,
-  .marquee-row--back,
+  .surface[data-tilt]:hover,
   .group:hover .shot-img {
     transform: none;
-  }
-  .marquee-sheen::after {
-    display: none;
   }
   .magnetic {
     translate: none;
   }
+  /* The contact aura stops outright rather than running at 0.01ms, which
+     would leave it parked mid-loop. */
+  .contact-aura {
+    animation: none !important;
+  }
   .spotlight {
     display: none;
+  }
+}
+
+/* --- work filters --------------------------------------------------------
+   A glass pill bar; the active tab's pill glides between tabs (layoutId in
+   Projects.jsx). */
+.filter-bar {
+  display: flex;
+  gap: 0.25rem;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0.3rem;
+  border-radius: 999px;
+  scrollbar-width: none;
+}
+.filter-tab {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--ink-2);
+  transition: color var(--dur-2) var(--ease);
+}
+.filter-tab:hover,
+.filter-tab[aria-pressed="true"] {
+  color: var(--ink);
+}
+.filter-tab[aria-pressed="true"] {
+  color: var(--btn-ink);
+}
+/* Four tabs across a phone: tighter, and the counts go. */
+@media (max-width: 479px) {
+  .filter-tab {
+    padding: 0.5rem 0.7rem;
+    font-size: 12px;
+  }
+  .filter-tab .mono {
+    display: none;
+  }
+}
+.filter-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--btn);
+}
+
+/* --- quick view ----------------------------------------------------------
+   Native <dialog> in the top layer. The backdrop dims and blurs the page; the
+   panel is the same glass as the cards, a little more opaque so the text
+   on it never competes with what is behind. */
+.quick-view {
+  margin: auto;
+  width: min(680px, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.quick-view::backdrop {
+  background: rgb(11 11 12 / 0.35);
+  backdrop-filter: blur(6px);
+}
+.quick-view[open] {
+  animation: quick-in var(--dur-2) var(--ease);
+}
+.quick-view[open]::backdrop {
+  animation: quick-fade var(--dur-2) var(--ease);
+}
+@keyframes quick-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise)) scale(0.98);
+  }
+}
+@keyframes quick-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* Solid rather than glass: the dialog is read, not glanced at, and through
+   glass the cards behind it competed with the text. The root-scoped selector
+   outranks the dark theme's .card fill. */
+:root .quick-panel {
+  padding: 0.75rem;
+  background: var(--card);
+}
+.quick-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  transition: transform var(--dur-1) var(--ease);
+}
+.quick-close:hover {
+  transform: scale(1.06);
+}
+
+/* --- contact topics ------------------------------------------------------ */
+.topic {
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink-2);
+  transition: color var(--dur-1) var(--ease),
+    background-color var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease);
+}
+.topic:hover {
+  color: var(--ink);
+}
+.topic[aria-pressed="true"] {
+  color: var(--btn-ink);
+  background: var(--btn);
+  border-color: var(--btn);
+}
+
+/* --- process ------------------------------------------------------------
+   Six small steps joined by connectors (components/Process.jsx).
+   - below 768px: stacked, a short arrow down under each card
+   - 768-1023px: a 3x2 grid the path snakes through (right, right, down,
+     left, left), placed by --col/--row
+   - from 1024px: one row of six, an arrow to the right of each
+   Each connector draws itself (scale, from the card it leaves) a beat after
+   its card has come in. */
+.proc {
+  --gap: 1.25rem;
+  --row-gap: 1.25rem;
+  display: grid;
+  gap: var(--gap);
+}
+@media (min-width: 768px) {
+  .proc {
+    --gap: 2.5rem;
+    --row-gap: 2rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: var(--row-gap);
+  }
+  .proc-step {
+    grid-column: var(--col);
+    grid-row: var(--row);
+  }
+}
+@media (min-width: 1024px) {
+  .proc {
+    --gap: 1.75rem;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .proc-step {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+.proc-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.8rem;
+  color: var(--accent);
+  background: var(--tint);
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+}
+[data-theme="dark"] .proc-icon {
+  color: var(--tint-ink);
+}
+
+/* The line runs from the card's edge across the gap; the arrowhead at its
+   far end points into the next card, and a small port marks where it
+   leaves. */
+.proc-link {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+  transition: transform var(--dur-3) var(--ease);
+  transition-delay: calc(var(--i, 0) * var(--stagger) + 0.35s);
+}
+.proc-link::before,
+.proc-link::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+}
+.proc-link::before {
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1.5px solid var(--ink-3);
+}
+.proc-link::after {
+  border-top: 1.5px solid var(--accent);
+  border-right: 1.5px solid var(--accent);
+}
+
+/* Vertical: stacked layout, and the snake's drop. */
+.proc-link--stack,
+.proc-link--down {
+  top: 100%;
+  width: 1.5px;
+  height: var(--row-gap);
+  background: linear-gradient(to bottom, var(--ink-3), var(--accent));
+  transform: scaleY(0);
+  transform-origin: top;
+}
+.proc-link--stack {
+  /* Under the icon plate: the card's padding plus half the plate. */
+  left: calc(1rem + 1.125rem);
+}
+.proc-link--down {
+  left: 50%;
+}
+.proc-link--stack::before,
+.proc-link--down::before {
+  top: -4px;
+  left: -2.5px;
+}
+.proc-link--stack::after,
+.proc-link--down::after {
+  bottom: 1px;
+  left: -2.5px;
+  transform: rotate(135deg);
+}
+
+/* Horizontal: the snake's two directions, and the single row. */
+.proc-link--right,
+.proc-link--left,
+.proc-link--row {
+  top: 50%;
+  width: var(--gap);
+  height: 1.5px;
+  transform: scaleX(0);
+}
+.proc-link--right,
+.proc-link--row {
+  left: 100%;
+  background: linear-gradient(to right, var(--ink-3), var(--accent));
+  transform-origin: left;
+}
+.proc-link--left {
+  right: 100%;
+  background: linear-gradient(to left, var(--ink-3), var(--accent));
+  transform-origin: right;
+}
+.proc-link--right::before,
+.proc-link--left::before,
+.proc-link--row::before {
+  top: -2.5px;
+}
+.proc-link--right::before,
+.proc-link--row::before {
+  left: -4px;
+}
+.proc-link--left::before {
+  right: -4px;
+}
+.proc-link--right::after,
+.proc-link--row::after {
+  right: 1px;
+  top: -2.5px;
+  transform: rotate(45deg);
+}
+.proc-link--left::after {
+  left: 1px;
+  top: -2.5px;
+  transform: rotate(-135deg);
+}
+
+.proc-link--stack {
+  display: block;
+}
+@media (min-width: 768px) {
+  .proc-link--stack {
+    display: none;
+  }
+  .proc-link--right,
+  .proc-link--left,
+  .proc-link--down {
+    display: block;
+  }
+}
+@media (min-width: 1024px) {
+  .proc-link--right,
+  .proc-link--left,
+  .proc-link--down {
+    display: none;
+  }
+  .proc-link--row {
+    display: block;
+  }
+}
+
+.reveal.show .proc-link {
+  transform: none;
+}
+
+/* The step number, large and faint in the card's corner. */
+.proc-num {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.8rem;
+  font-size: 2.1rem;
+  line-height: 1;
+  color: color-mix(in srgb, var(--ink) 7%, transparent);
+  pointer-events: none;
+}
+
+/* Stage brackets over the one-row layout (1024px and up). */
+.proc-phases {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .proc-phases {
+    display: block;
+    margin-bottom: 0.9rem;
+  }
+  .proc-phases-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: 1.75rem;
+  }
+}
+.proc-phase {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.proc-phase-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tint-ink);
+}
+/* An open bracket reaching down towards its steps. */
+.proc-phase-line {
+  height: 7px;
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+}
+
+/* The flow: one pulse travels down the connectors in order, a beat per
+   step, and each step's icon rings as it arrives; then a pause, and again.
+   Every element runs the same cycle, offset by its step (--k), so they stay
+   in step without any script. Transform and opacity only. */
+.proc {
+  --beat: 0.9s;
+  --cycle: 7.2s;
+}
+.proc-pulse {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  opacity: 0;
+}
+.proc-link--right .proc-pulse,
+.proc-link--row .proc-pulse {
+  top: -2.25px;
+  left: 0;
+  --tx: var(--gap);
+}
+.proc-link--left .proc-pulse {
+  top: -2.25px;
+  right: 0;
+  --tx: calc(var(--gap) * -1);
+}
+.proc-link--stack .proc-pulse,
+.proc-link--down .proc-pulse {
+  left: -2.25px;
+  top: 0;
+  --ty: var(--row-gap);
+}
+.reveal.show .proc-pulse {
+  animation: proc-flow var(--cycle) linear infinite;
+  animation-delay: calc(var(--k, 0) * var(--beat) + 1.2s);
+}
+@keyframes proc-flow {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  11% {
+    opacity: 1;
+  }
+  12.5%,
+  100% {
+    transform: translate(var(--tx, 0), var(--ty, 0));
+    opacity: 0;
+  }
+}
+.proc-icon {
+  position: relative;
+}
+.proc-icon::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 1rem;
+  border: 1.5px solid var(--accent);
+  opacity: 0;
+}
+.reveal.show .proc-icon::after {
+  animation: proc-ring var(--cycle) ease-out infinite;
+  animation-delay: calc(var(--k, 0) * var(--beat) + 1.2s);
+}
+@keyframes proc-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  3% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  14%,
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+.reveal[data-seen] .proc-link {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .proc-link {
+    transform: none !important;
+  }
+  /* No flow: the connectors and their arrows already say the order. */
+  .proc-pulse,
+  .proc-icon::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}
+
+/* --- app-like phone layout ----------------------------------------------
+   Below 640px the page behaves like an app: a tab bar in thumb reach,
+   card rows you swipe through, taps that answer, and room left for the
+   notch and the home bar (viewport-fit=cover in index.html). */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+.app-header {
+  top: calc(1rem + env(safe-area-inset-top));
+}
+
+/* Tab bar (components/TabBar.jsx). */
+.tabbar {
+  display: none;
+}
+@media (max-width: 639px) {
+  .tabbar {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    z-index: 50;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 0.35rem;
+    border-radius: 1.5rem;
+  }
+  /* The page stops short of the bar instead of ending underneath it. */
+  body {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.35rem 0 0.3rem;
+  border-radius: 1.1rem;
+  color: var(--ink-3);
+  transition: color var(--dur-2) var(--ease), transform var(--dur-1) var(--ease);
+}
+/* The active tab's icon sits in a pill, as in a native tab bar. */
+.tab-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 1.9rem;
+  border-radius: 999px;
+  transition: background-color var(--dur-2) var(--ease);
+}
+.tab-label {
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.tab.is-active {
+  color: var(--tint-ink);
+}
+.tab.is-active .tab-icon {
+  background: var(--tint);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.tab:active {
+  transform: scale(0.94);
+}
+
+/* Swipe rows: on a phone, a grid of cards becomes one row that scrolls
+   sideways a card at a time, the next card peeking in at the edge. Runs
+   edge to edge, past the section's padding, as app carousels do. */
+@media (max-width: 639px) {
+  .swipe {
+    display: flex;
+    gap: 0.75rem;
+    margin-inline: -1rem;
+    padding: 0.25rem 1rem 0.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .swipe::-webkit-scrollbar {
+    display: none;
+  }
+  .swipe > * {
+    flex: 0 0 86%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+}
+.swipe-dots {
+  display: none;
+}
+@media (max-width: 639px) {
+  .swipe-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 0.75rem;
+  }
+  .swipe-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ink) 18%, transparent);
+    transition: width var(--dur-2) var(--ease),
+      background-color var(--dur-2) var(--ease);
+  }
+  .swipe-dots span.is-on {
+    width: 18px;
+    background: var(--accent);
+  }
+}
+
+/* Touch screens: no sticky hover. A tapped button used to keep its hover
+   state (the lift and the red fill) until the next tap somewhere else.
+   Here the fill shows only while the finger is down, and controls press in
+   slightly, so every tap answers. */
+@media (hover: none) {
+  .btn:hover {
+    transform: none;
+    color: var(--btn-ink);
+  }
+  .btn-ghost:hover {
+    color: var(--ink);
+  }
+  .btn:hover::before {
+    transform: scaleX(0);
+  }
+  .btn:active::before {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+  .btn:active {
+    color: var(--accent-ink);
+    transform: scale(0.97);
+  }
+  .btn-ghost:active {
+    color: var(--bg);
+  }
+  .btn-brand:active {
+    color: var(--ink);
+  }
+  .filter-tab:active,
+  .topic:active,
+  a.surface:active,
+  .surface a:active .shot-frame {
+    transform: scale(0.98);
+  }
+  .filter-tab,
+  .topic {
+    transition-property: color, background-color, border-color, transform;
   }
 }

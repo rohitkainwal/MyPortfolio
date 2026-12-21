@@ -33,6 +33,8 @@ export const site = {
   // it is set at display size, so a second sentence would not fit the shape.
   statement:
     "I help small teams turn rough ideas into interfaces people can actually use — designed in Figma, built in React.",
+  // Words in the statement set in the red. Matched without punctuation.
+  statementKeywords: ["rough", "ideas", "actually", "use"],
   email: "rohitkainwal@gmail.com",
   phone,
   phoneHref: `tel:${phone.split(" ").join("")}`,
@@ -82,20 +84,15 @@ export const skills = [
   },
 ];
 
-// Feeds the hero marquee and the ring in Skills. Design and code alternate so
-// neither half of the work reads as an afterthought, and so the ring's wash
-// keeps moving between hues rather than sitting in one family.
-export const marquee = [
-  "Figma",
-  "React",
-  "Prototyping",
-  "Tailwind CSS",
-  "Design systems",
-  "JavaScript",
-  "Wireframing",
-  "CSS",
-  "Node.js",
-  "Git",
+// How a project runs, start to finish: the "How I work" section. `phase`
+// groups the steps into the three stages written on each card.
+export const process = [
+  { title: "Discover", phase: "Research", icon: "search", text: "Interviews, audits and data." },
+  { title: "Define", phase: "Research", icon: "target", text: "Personas and the core problem." },
+  { title: "Ideate", phase: "Design", icon: "flow", text: "User flows and wireframes." },
+  { title: "Design", phase: "Design", icon: "pen", text: "UI, design system, prototype." },
+  { title: "Test", phase: "Design", icon: "users", text: "Usability tests, then iterate." },
+  { title: "Build & launch", phase: "Build", icon: "rocket", text: "React build, ship, measure." },
 ];
 
 export const experience = [

@@ -2,7 +2,9 @@
 <html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit=cover lets the page run under a phone's notch and home
+         bar; the fixed bars pad themselves back out with env(safe-area-*). -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
     <title>Ajay Kumar — UI/UX Developer</title>
     <meta
@@ -12,6 +14,17 @@
     <meta name="author" content="Ajay Kumar" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Installable: "Add to Home Screen" opens it full screen, like an app.
+         The browser bar takes the page colour; useDarkMode keeps it in step
+         with the theme toggle. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f5f3ef" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Ajay Kumar" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Ajay Kumar — UI/UX Developer" />
@@ -23,12 +36,28 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Archivo is only ever set at normal width and 700-800 weight (.display,
+         .display-hero, .display-section in index.css), so only that slice of
+         the variable font is requested: a third of the full file. Widen the
+         range here if a new style needs another weight.
 
-    <!-- Apply the saved theme before paint so there's no flash. -->
+         Fonts load without holding up the first paint: the stylesheet is
+         fetched as "print" (which never blocks rendering) and switched on
+         once it arrives. Text shows in the fallback face until then, as it
+         already did with display=swap. -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700..800&family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@700..800&family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700..800&family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" />
+    </noscript>
+
+    <!-- Before paint: the saved theme, so there is no flash, and whether the
+         intro has already played this session. -->
     <script>
       (function () {
         var saved = localStorage.getItem("theme");
@@ -38,6 +67,13 @@
             : "light";
         }
         document.documentElement.dataset.theme = saved;
+
+        // The hero intro plays once per tab session (see src/lib/session.js).
+        try {
+          if (sessionStorage.getItem("intro-played")) {
+            document.documentElement.dataset.intro = "seen";
+          }
+        } catch (e) {}
       })();
     </script>
   </head>
